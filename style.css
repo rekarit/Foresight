@@ -234,16 +234,6 @@ img {
 [data-theme="dark"] .icon-sun { display: block; }
 [data-theme="dark"] .icon-moon { display: none; }
 
-.post-lock-btn .icon-unlock { display: none; }
-.post-lock-btn .icon-lock { display: block; }
-.post-lock-btn.is-unlocked {
-  border-color: var(--active-text);
-  color: var(--active-text);
-  background: var(--active-bg);
-}
-.post-lock-btn.is-unlocked .icon-unlock { display: block; }
-.post-lock-btn.is-unlocked .icon-lock { display: none; }
-
 /* ==========================================================================
    MINIMALIST PAGE INTRO
    ========================================================================== */
@@ -840,143 +830,166 @@ body[dir="ltr"] .search-input { padding: 0 0.85rem 0 2.5rem; }
   text-overflow: ellipsis;
 }
 
-.card-post-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding-top: 0.35rem;
-}
-
-.card-drag-tag {
-  font-size: 0.72rem;
-  color: var(--text-muted);
-  user-select: none;
+.card-posted-ribbon {
+  position: absolute;
+  bottom: 0.6rem;
+  left: 0.65rem;
   display: inline-flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.3rem;
+  padding: 0.2rem 0.58rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(21, 128, 61, 0.9);
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+body[dir="rtl"] .card-posted-ribbon {
+  left: auto;
+  right: 0.65rem;
+}
+
+.table-post-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+}
+
+.table-post-pill.is-posted {
+  background: var(--active-bg);
+  color: var(--active-text);
+}
+
+.table-post-pill.is-unposted {
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+}
+
+.event-card[draggable="true"] {
   cursor: grab;
 }
 
-.post-toggle-switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.24rem 0.6rem 0.24rem 0.38rem;
-  border-radius: 999px;
-  font-size: 0.76rem;
-  font-weight: 700;
-  border: 1px solid var(--border-color);
-  background: var(--bg-subtle);
-  color: var(--text-secondary);
-  transition: all 0.18s ease;
-  cursor: pointer;
-}
-
-body[dir="ltr"] .post-toggle-switch {
-  padding: 0.24rem 0.6rem 0.24rem 0.38rem;
-}
-
-body[dir="rtl"] .post-toggle-switch {
-  padding: 0.24rem 0.38rem 0.24rem 0.6rem;
-}
-
-.post-toggle-switch:hover {
-  border-color: var(--accent);
-}
-
-.post-toggle-switch.is-posted {
-  background: var(--active-bg);
-  color: var(--active-text);
-  border-color: rgba(21, 128, 61, 0.26);
-}
-
-.switch-track {
-  width: 28px;
-  height: 16px;
-  border-radius: 999px;
-  background: rgba(100, 116, 139, 0.36);
-  position: relative;
-  flex-shrink: 0;
-  transition: background-color 0.18s ease;
-}
-
-.post-toggle-switch.is-posted .switch-track {
-  background: var(--active-text);
-}
-
-.switch-knob {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  background: #ffffff;
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  transition: transform 0.18s ease;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.22);
-}
-
-.post-toggle-switch.is-posted .switch-knob {
-  transform: translateX(12px);
-}
-
 .event-card.is-dragging {
-  opacity: 0.48;
-  border: 1px dashed var(--accent);
+  opacity: 0.45;
+  border: 2px dashed var(--accent);
 }
 
-/* Floating Drag & Drop Dock */
+.drop-target > * {
+  pointer-events: none;
+}
+
+/* Prominent Full-Width Top Drag & Drop Dock */
 .drag-drop-dock {
   position: fixed;
-  top: 68px;
+  top: 14px;
   left: 50%;
-  transform: translateX(-50%) translateY(-16px);
-  z-index: 950;
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-  padding: 0.55rem 0.75rem;
+  transform: translateX(-50%) translateY(-28px) scale(0.97);
+  width: min(860px, calc(100% - 1.5rem));
+  z-index: 980;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  padding: 0.9rem;
   background: var(--bg-surface);
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  box-shadow: var(--shadow-hover);
+  border: 1.5px solid var(--border-strong);
+  border-radius: 20px;
+  box-shadow: 0 24px 60px rgba(9, 13, 22, 0.28);
   opacity: 0;
   pointer-events: none;
-  transition: all 0.18s ease;
+  transition: opacity 0.18s ease, transform 0.18s ease;
 }
 
 .drag-drop-dock.visible {
   opacity: 1;
   pointer-events: auto;
-  transform: translateX(-50%) translateY(0);
+  transform: translateX(-50%) translateY(0) scale(1);
 }
 
 .drag-drop-zone {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.45rem 0.95rem;
-  border-radius: 999px;
-  border: 1.5px dashed var(--border-strong);
+  justify-content: center;
+  gap: 0.85rem;
+  min-height: 102px;
+  padding: 1rem 1.2rem;
+  border-radius: 14px;
+  border: 2.5px dashed var(--border-strong);
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.drop-zone-posted {
+  background: var(--active-bg);
+  border-color: rgba(21, 128, 61, 0.45);
+  color: var(--active-text);
+}
+
+.drop-zone-unposted {
+  background: var(--bg-subtle);
+  border-color: rgba(100, 116, 139, 0.45);
+  color: var(--text-primary);
+}
+
+.drop-zone-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.drop-icon-posted {
+  background: rgba(21, 128, 61, 0.16);
+  color: var(--active-text);
+}
+
+.drop-icon-unposted {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.drop-zone-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.drop-zone-title {
+  font-size: 1.08rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.drop-zone-sub {
   font-size: 0.82rem;
-  font-weight: 700;
-  white-space: nowrap;
-  transition: all 0.15s ease;
+  font-weight: 600;
+  opacity: 0.85;
 }
 
 .drop-zone-posted.drag-over {
-  background: var(--active-bg);
-  color: var(--active-text);
+  border-style: solid;
   border-color: var(--active-text);
-  transform: scale(1.04);
+  box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.22);
+  transform: scale(1.03);
 }
 
 .drop-zone-unposted.drag-over {
-  background: var(--bg-subtle);
-  color: var(--text-primary);
+  border-style: solid;
   border-color: var(--accent);
-  transform: scale(1.04);
+  background: var(--accent-soft);
+  color: var(--accent);
+  box-shadow: 0 0 0 4px var(--accent-border);
+  transform: scale(1.03);
 }
 
 /* Card Footer Actions */
@@ -1573,27 +1586,31 @@ body[dir="ltr"] .modal-foresight-box { border-left: 4px solid var(--accent); }
     gap: 0.45rem;
   }
 
-  .post-admin-bar {
-    width: 100%;
-    justify-content: space-between;
-  }
-
   .drag-drop-dock {
-    width: calc(100% - 1.25rem);
-    max-width: 360px;
-    border-radius: var(--radius-md);
-    padding: 0.45rem;
-    gap: 0.4rem;
+    width: calc(100% - 1rem);
+    border-radius: 16px;
+    padding: 0.6rem;
+    gap: 0.5rem;
   }
 
   .drag-drop-zone {
-    flex: 1;
-    justify-content: center;
-    padding: 0.4rem 0.5rem;
-    font-size: 0.72rem;
+    min-height: 78px;
+    padding: 0.65rem 0.6rem;
+    gap: 0.5rem;
+    flex-direction: column;
+    text-align: center;
   }
 
-  .card-drag-tag {
+  .drop-zone-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .drop-zone-title {
+    font-size: 0.9rem;
+  }
+
+  .drop-zone-sub {
     display: none;
   }
 }

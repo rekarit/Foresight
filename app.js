@@ -20,14 +20,8 @@
   let activeModalEventId = null;
 
   const OVERRIDES_KEY = 'foresight_posted_overrides_v1';
-  const ADMIN_SESSION_KEY = 'foresight_post_admin_unlocked';
   const PIN_B64 = 'NjY1MA==';
   let isAdminUnlocked = false;
-  try {
-    isAdminUnlocked = sessionStorage.getItem(ADMIN_SESSION_KEY) === '1';
-  } catch (err) {
-    isAdminUnlocked = false;
-  }
   let postedOverrides = loadPostedOverrides();
   let pendingPinAction = null;
   let draggedEventId = null;
@@ -88,13 +82,8 @@
       postFilterUnposted: "پۆستنەکراو",
       statusPosted: "پۆستکراو",
       statusUnposted: "پۆستنەکراو",
-      postLockedHint: "قوفڵە (PIN بۆ گۆڕین)",
-      postUnlockedHint: "کراوەیە — کلیک بکە یان کارت ڕابکێشە",
-      postUnlockBtn: "کردنەوەی دەستکاری",
-      postLockBtn: "قوفڵکردنەوە",
-      dropPostedZone: "ڕایبکێشە ئێرە: پۆستکراو",
-      dropUnpostedZone: "ڕایبکێشە ئێرە: پۆستنەکراو",
-      dragHandleHint: "دراگ بکە",
+      dropPostedZone: "کارتەکە بخەرە ئێرە بۆ پۆستکراو",
+      dropUnpostedZone: "کارتەکە بخەرە ئێرە بۆ پۆستنەکراو",
       pinTitle: "پشتڕاستکردنەوەی ئاسایش",
       pinDesc: "بۆ گۆڕینی دۆخی پۆستکراو یان پۆستنەکراو، تکایە کۆدی PIN بنووسە:",
       pinWrong: "کۆدی PIN هەڵەیە! تکایە دووبارە هەوڵبدەرەوە.",
@@ -162,13 +151,8 @@
       postFilterUnposted: "Not Posted",
       statusPosted: "Posted",
       statusUnposted: "Not Posted",
-      postLockedHint: "Locked (PIN required to edit)",
-      postUnlockedHint: "Unlocked — Click switch or drag cards",
-      postUnlockBtn: "Unlock Edit",
-      postLockBtn: "Lock",
-      dropPostedZone: "Drop here: Posted",
-      dropUnpostedZone: "Drop here: Not Posted",
-      dragHandleHint: "Drag",
+      dropPostedZone: "Drop card here to mark Posted",
+      dropUnpostedZone: "Drop card here to mark Not Posted",
       pinTitle: "Security Verification",
       pinDesc: "Please enter the PIN code to change Posted / Not Posted status:",
       pinWrong: "Incorrect PIN! Please try again.",
@@ -250,26 +234,18 @@
     showToast(newVal ? t.markedPostedToast : t.markedUnpostedToast);
   }
 
-  function renderPostToggleHtml(event) {
+  function renderPostBadgeHtml(event) {
     const t = i18n[currentLang];
     const posted = isEventPosted(event);
     const label = posted ? t.statusPosted : t.statusUnposted;
-    return `
-      <button type="button" class="post-toggle-switch ${posted ? 'is-posted' : 'is-unposted'}" data-toggle-post-id="${event.id}" aria-pressed="${posted}">
-        <span class="switch-track"><span class="switch-knob"></span></span>
-        <span>${label}</span>
-      </button>
-    `;
+    return `<span class="table-post-pill ${posted ? 'is-posted' : 'is-unposted'}">${label}</span>`;
   }
 
   const elements = {
     themeBtn: document.getElementById('themeToggleBtn'),
     langBtn: document.getElementById('langToggleBtn'),
     langText: document.getElementById('langText'),
-    postAdminBtn: document.getElementById('postAdminBtn'),
     postFilterGroup: document.getElementById('postFilterGroup'),
-    postLockBadge: document.getElementById('postLockBadge'),
-    postUnlockTrigger: document.getElementById('postUnlockTrigger'),
     dragDropDock: document.getElementById('dragDropDock'),
     pinModalOverlay: document.getElementById('pinModalOverlay'),
     pinDialog: document.getElementById('pinDialog'),
@@ -299,21 +275,6 @@
     backToTop: document.getElementById('backToTopBtn')
   };
 
-  function updateAdminUi() {
-    const t = i18n[currentLang];
-    if (elements.postAdminBtn) {
-      elements.postAdminBtn.classList.toggle('is-unlocked', isAdminUnlocked);
-    }
-    if (elements.postLockBadge) {
-      elements.postLockBadge.textContent = isAdminUnlocked ? t.postUnlockedHint : t.postLockedHint;
-      elements.postLockBadge.classList.toggle('is-unlocked', isAdminUnlocked);
-    }
-    if (elements.postUnlockTrigger) {
-      elements.postUnlockTrigger.textContent = isAdminUnlocked ? t.postLockBtn : t.postUnlockBtn;
-      elements.postUnlockTrigger.classList.toggle('is-unlocked', isAdminUnlocked);
-    }
-  }
-
   function openPinModal(action) {
     pendingPinAction = action || null;
     if (!elements.pinModalOverlay) return;
@@ -335,9 +296,6 @@
     if (!action) return;
     if (action.type === 'set-posted') {
       setEventPosted(action.id, action.value);
-    } else if (action.type === 'toggle-posted') {
-      const ev = getEvents().find(item => item.id === action.id);
-      if (ev) setEventPosted(action.id, !isEventPosted(ev));
     }
   }
 
@@ -349,21 +307,9 @@
     openPinModal(action);
   }
 
-  function lockAdminMode() {
-    isAdminUnlocked = false;
-    try {
-      sessionStorage.removeItem(ADMIN_SESSION_KEY);
-    } catch (err) {
-      // ignore
-    }
-    updateAdminUi();
-    showToast(i18n[currentLang].lockedToast);
-  }
-
   function init() {
     setTheme(currentTheme);
     setLanguage(currentLang, false);
-    updateAdminUi();
     populateFilterDropdowns();
     renderStatistics();
     bindEvents();
@@ -399,7 +345,6 @@
     }
 
     if (rerender) {
-      updateAdminUi();
       populateFilterDropdowns();
       applyFiltersAndRender();
       if (activeModalEventId) openModal(activeModalEventId);
@@ -619,17 +564,18 @@
 
       card.innerHTML = `
         <div class="card-media open-modal-trigger" data-id="${e.id}">
-          <img src="${e.image}" alt="${title}" loading="lazy" />
+          <img src="${e.image}" alt="${title}" loading="lazy" draggable="false" />
           <div class="card-media-badges">
             <span class="glass-badge cat">${categoryLabel}</span>
             <span class="glass-badge ${statusClass}">${statusLabel}</span>
           </div>
+          ${isEventPosted(e) ? `<span class="card-posted-ribbon">✓ ${t.statusPosted}</span>` : ''}
         </div>
 
         <div class="card-body">
           <div class="card-meta-line">
             <div class="card-location-pill">
-              <img src="${e.flagImg}" alt="${country}" class="country-flag-img" loading="lazy" />
+              <img src="${e.flagImg}" alt="${country}" class="country-flag-img" loading="lazy" draggable="false" />
               <span>${country} — ${city}</span>
             </div>
             <span class="card-date-text">${e.dateText_en}</span>
@@ -644,11 +590,6 @@
               <circle cx="12" cy="10" r="3"></circle>
             </svg>
             <span>${e.venue}</span>
-          </div>
-
-          <div class="card-post-row">
-            ${renderPostToggleHtml(e)}
-            <span class="card-drag-tag" title="${t.dragHandleHint}">⋮⋮ ${t.dragHandleHint}</span>
           </div>
 
           <div class="card-footer">
@@ -683,7 +624,7 @@
         : `<span class="table-status-badge active">${t.statusUpcoming}</span>`;
 
       return `
-        <tr>
+        <tr draggable="true" data-drag-row-id="${e.id}">
           <td><strong>${e.pdfPage || (idx + 1)}</strong></td>
           <td>
             <div style="font-weight: 700; color: var(--text-primary); cursor: pointer;" class="open-modal-trigger" data-id="${e.id}">${title}</div>
@@ -696,7 +637,7 @@
           </td>
           <td dir="ltr" style="font-weight: 600;">${e.dateText_en}</td>
           <td>${statusHtml}</td>
-          <td>${renderPostToggleHtml(e)}</td>
+          <td>${renderPostBadgeHtml(e)}</td>
           <td>
             <div style="display:flex; gap:0.4rem;">
               <a href="${e.officialUrl}" target="_blank" rel="noopener noreferrer" class="table-link-btn">
@@ -729,6 +670,28 @@
         </tbody>
       </table>
     `;
+
+    elements.tableWrapper.querySelectorAll('tr[data-drag-row-id]').forEach(row => {
+      const id = row.getAttribute('data-drag-row-id');
+      row.addEventListener('dragstart', (ev) => {
+        draggedEventId = id;
+        if (ev.dataTransfer) {
+          ev.dataTransfer.effectAllowed = 'move';
+          ev.dataTransfer.setData('text/plain', id);
+        }
+        if (elements.dragDropDock) {
+          elements.dragDropDock.classList.add('visible');
+          elements.dragDropDock.setAttribute('aria-hidden', 'false');
+        }
+      });
+      row.addEventListener('dragend', () => {
+        if (elements.dragDropDock) {
+          elements.dragDropDock.classList.remove('visible');
+          elements.dragDropDock.setAttribute('aria-hidden', 'true');
+        }
+        document.querySelectorAll('.drop-target.drag-over').forEach(el => el.classList.remove('drag-over'));
+      });
+    });
   }
 
   function openModal(id) {
@@ -758,7 +721,7 @@
         <div class="modal-header-tag" style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
           <span>${country} — ${city} ·</span>
           <span class="table-status-badge ${isExpired ? 'expired' : 'active'}">${statusLabel}</span>
-          ${renderPostToggleHtml(e)}
+          ${renderPostBadgeHtml(e)}
         </div>
         <button class="modal-close-btn" id="modalCloseBtnInner" aria-label="Close">✕</button>
       </div>
@@ -923,16 +886,6 @@
       });
     }
 
-    const handleAdminToggleClick = () => {
-      if (isAdminUnlocked) {
-        lockAdminMode();
-      } else {
-        openPinModal(null);
-      }
-    };
-    if (elements.postAdminBtn) elements.postAdminBtn.addEventListener('click', handleAdminToggleClick);
-    if (elements.postUnlockTrigger) elements.postUnlockTrigger.addEventListener('click', handleAdminToggleClick);
-
     if (elements.pinForm) {
       elements.pinForm.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -946,12 +899,6 @@
         if (encoded === PIN_B64) {
           const actionToRun = pendingPinAction;
           isAdminUnlocked = true;
-          try {
-            sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
-          } catch (err) {
-            // ignore
-          }
-          updateAdminUi();
           closePinModal();
           if (actionToRun) {
             executePinAction(actionToRun);
@@ -1054,14 +1001,6 @@
     }
 
     document.addEventListener('click', (e) => {
-      const postToggle = e.target.closest('.post-toggle-switch[data-toggle-post-id]');
-      if (postToggle) {
-        e.preventDefault();
-        e.stopPropagation();
-        const id = postToggle.getAttribute('data-toggle-post-id');
-        if (id) requireUnlockFor({ type: 'toggle-posted', id });
-        return;
-      }
       const trigger = e.target.closest('.open-modal-trigger[data-id]');
       if (trigger) {
         openModal(trigger.getAttribute('data-id'));
