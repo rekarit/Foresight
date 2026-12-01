@@ -45,8 +45,11 @@
   --shadow-hover: 0 18px 40px -12px rgba(12, 20, 36, 0.14), 0 4px 14px -4px rgba(13, 130, 148, 0.11);
   --shadow-float: 0 28px 64px -12px rgba(9, 13, 22, 0.28), 0 0 0 1px rgba(15, 23, 42, 0.08);
 
-  --font-ku: 'Noto Naskh Arabic', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
-  --font-en: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-ku: 'IBM Plex Sans Arabic', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-en: 'IBM Plex Sans', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-heading-ku: 'IBM Plex Sans Arabic', 'IBM Plex Sans', sans-serif;
+  --font-heading-en: 'IBM Plex Sans', 'IBM Plex Sans Arabic', sans-serif;
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Sans', monospace;
 
   --radius-sm: 9px;
   --radius-md: 13px;
@@ -139,7 +142,60 @@ body {
 
 body[dir="ltr"] {
   font-family: var(--font-en);
-  line-height: 1.55;
+  line-height: 1.6;
+}
+
+h1, h2, h3, h4,
+.page-title,
+.card-title,
+.modal-titles h2,
+.drop-zone-title,
+.pin-title,
+.empty-title {
+  font-family: var(--font-heading-ku);
+  font-weight: 700;
+}
+
+body[dir="ltr"] h1,
+body[dir="ltr"] h2,
+body[dir="ltr"] h3,
+body[dir="ltr"] h4,
+body[dir="ltr"] .page-title,
+body[dir="ltr"] .card-title,
+body[dir="ltr"] .modal-titles h2,
+body[dir="ltr"] .drop-zone-title,
+body[dir="ltr"] .pin-title,
+body[dir="ltr"] .empty-title {
+  font-family: var(--font-heading-en);
+  letter-spacing: -0.015em;
+}
+
+p,
+.card-headline,
+.modal-overview,
+.modal-foresight-text,
+.modal-audience-list li,
+.pin-desc,
+.empty-desc {
+  font-family: var(--font-ku);
+  font-weight: 400;
+}
+
+body[dir="ltr"] p,
+body[dir="ltr"] .card-headline,
+body[dir="ltr"] .modal-overview,
+body[dir="ltr"] .modal-foresight-text,
+body[dir="ltr"] .modal-audience-list li,
+body[dir="ltr"] .pin-desc,
+body[dir="ltr"] .empty-desc {
+  font-family: var(--font-en);
+  font-weight: 400;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 a {
@@ -321,7 +377,7 @@ img {
   border-radius: 999px;
   background: var(--bg-subtle);
   color: var(--text-muted);
-  font-family: var(--font-en);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-size: 0.73rem;
   font-weight: 700;
@@ -1708,7 +1764,7 @@ body[dir="ltr"] .modal-foresight-box { border-left: 4px solid var(--accent); }
   background: var(--bg-subtle);
   color: var(--text-primary);
   text-align: center;
-  font-family: var(--font-en);
+  font-family: var(--font-mono);
   font-size: 1.55rem;
   font-weight: 700;
   letter-spacing: 0.5em;
