@@ -11,20 +11,20 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css?v=20261201_v12" />
+  <link rel="stylesheet" href="style.css?v=20261201_v13" />
 </head>
 <body>
 
   <!-- ================= STICKY GLASS HEADER ================= -->
   <header class="site-header">
     <div class="container header-inner">
-      <a href="./" class="brand-wrapper">
-        <img src="assets/images/foresight-logo.png" alt="FORESIGHT" class="brand-logo-img" />
-        <div class="brand-text-col">
+      <div class="brand-wrapper">
+        <img src="assets/images/foresight-logo.png" alt="FORESIGHT" class="brand-logo-img" id="brandLogoTrigger" draggable="false" />
+        <a href="./" class="brand-text-col">
           <span class="brand-name">FORESIGHT</span>
           <span class="brand-tagline" data-i18n="brandTagline">ڕاوێژکاریی ڤیزا و خزمەتگوزارییە ئەکادیمییەکان</span>
-        </div>
-      </a>
+        </a>
+      </div>
 
       <!-- AUTO-HIDE UNDO / REDO TITLE-BAR CONTROL (ACTIVE FOR 10 MIN AFTER ACTION) -->
       <div class="history-control-bar" id="historyControlBar" aria-hidden="true" role="region" aria-label="Undo and Redo">
@@ -377,6 +377,29 @@
     </div>
   </div>
 
+  <!-- ================= LARGE EXECUTIVE ANALYTICS MODAL ================= -->
+  <div class="modal-overlay analytics-overlay" id="analyticsModalOverlay" role="dialog" aria-modal="true" aria-labelledby="analyticsModalTitle">
+    <div class="analytics-modal" id="analyticsModalCard">
+      <div class="analytics-modal-header">
+        <div class="analytics-title-wrap">
+          <div class="analytics-title-badge">
+            <span class="analytics-live-pulse"></span>
+            <span data-i18n="analyticsBadge">تۆماری ڕاستەوخۆی وێبگەڕ</span>
+          </div>
+          <h2 id="analyticsModalTitle" data-i18n="analyticsTitle">داشبۆردی ئامار و سەردانیکارانی فۆرسایت</h2>
+        </div>
+        <button class="modal-close-btn" id="analyticsCloseBtn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="analytics-modal-body" id="analyticsModalBody"></div>
+
+      <div class="analytics-modal-footer">
+        <button type="button" class="btn-card-details analytics-reset-btn" id="analyticsResetBtn" data-i18n="analyticsReset">سڕینەوەی تۆمارە ناوخۆییەکان</button>
+        <button type="button" class="btn-card-official analytics-done-btn" id="analyticsCloseFooterBtn" data-i18n="analyticsClose">داخستن</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= TOAST & BACK TO TOP ================= -->
   <div class="toast-notice" id="toastNotice"></div>
   <button class="back-to-top" id="backToTopBtn" aria-label="Back to top">
@@ -386,7 +409,7 @@
     </svg>
   </button>
 
-  <script src="data/events.js?v=20261201_v12"></script>
-  <script src="app.js?v=20261201_v12"></script>
+  <script src="data/events.js?v=20261201_v13"></script>
+  <script src="app.js?v=20261201_v13"></script>
 </body>
 </html>

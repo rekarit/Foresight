@@ -23,6 +23,7 @@
 
   const POSTED_OVERRIDES_KEY = 'foresight_posted_overrides_v1';
   const SUIT_OVERRIDES_KEY = 'foresight_suitability_overrides_v1';
+  const ANALYTICS_KEY = 'foresight_site_analytics_v1';
   const PIN_B64 = 'NjY1MA==';
   const MAX_HISTORY_STEPS = 10;
   const HISTORY_TTL_MS = 10 * 60 * 1000; // 10 minutes
@@ -30,6 +31,12 @@
   let isAdminUnlocked = false; // Purely in-memory: stays unlocked until page refresh
   let postedOverrides = loadJsonStorage(POSTED_OVERRIDES_KEY);
   let suitOverrides = loadJsonStorage(SUIT_OVERRIDES_KEY);
+  let analyticsData = loadAnalyticsData();
+  let analyticsChartPeriod = 'daily';
+  let analyticsSessionVisibleMs = 0;
+  let analyticsVisibleSince = 0;
+  let analyticsTickerId = null;
+  let analyticsResetArmed = false;
   let pendingPinAction = null;
   let draggedEventId = null;
 
@@ -113,11 +120,43 @@
       undoneToast: "گۆڕانکارییەکە گەڕێندرایەوە (Undo)",
       redoneToast: "گۆڕانکارییەکە گەڕێندرایەوە پێشەوە (Redo)",
       pinTitle: "پشتڕاستکردنەوەی ئاسایش",
-      pinDesc: "بۆ گۆڕینی دۆخی پۆست یان گونجاویی وادە، تکایە کۆدی PIN بنووسە:",
+      pinDesc: "بۆ ئەنجامدانی ئەم کارە، تکایە کۆدی PIN بنووسە:",
       pinWrong: "کۆدی PIN هەڵەیە! تکایە دووبارە هەوڵبدەرەوە.",
       pinCancel: "پاشگەزبوونەوە",
       pinConfirm: "پشتڕاستکردنەوە",
       unlockedToast: "پشتڕاستکرایەوە",
+      analyticsBadge: "تۆماری ڕاستەوخۆی وێبگەڕ",
+      analyticsTitle: "داشبۆردی ئامار و سەردانیکارانی فۆرسایت",
+      analyticsReset: "سڕینەوەی تۆمارە ناوخۆییەکان",
+      analyticsResetConfirm: "دڵنیایت؟ جارێکی تر کلیک بکە",
+      analyticsResetDone: "تۆمارە ناوخۆییەکان سڕانەوە",
+      analyticsClose: "داخستن",
+      analyticsNoticeText: "ئامارە ڕۆژانە، مانگانە، کاتی مانەوە، ئامێر و کۆنفرانسە بینراوەکان ڕاستەوخۆ لەم وێبگەڕەدا تۆمار دەکرێن. بەهۆی ئەوەی ماڵپەڕەکە Static (GitHub Pages)ـە بەبێ سێرڤەر، سەردانیکارانی گشتیی هەموو ئامێرەکانی دەرەوە و دیاریکردنی ڕەگەز (پیاو/ئافرەت) پێویستیان بە بەستنەوەی Google Analytics 4 یان Firebase هەیە و هیچ داتایەکی دەستکرد پیشان نادرێت.",
+      kpiToday: "سەردانی تۆمارکراوی ئەمڕۆ",
+      kpiMonth: "سەردانی تۆمارکراوی ئەم مانگە",
+      kpiTotalSub: "کۆی گشتی:",
+      kpiDwell: "تێکڕای مانەوە لە سایت",
+      kpiLiveSession: "ئەم دانیشتنە:",
+      kpiOpens: "کردنەوەی کۆنفرانسەکان",
+      kpiUniqueConfs: "کۆنفرانسی بینراو",
+      chartTitle: "چالاکی ڕۆژانە و مانگانە",
+      chartDaily: "٧ ڕۆژی ڕابردوو",
+      chartMonthly: "٦ مانگی ڕابردوو",
+      panelDemographics: "ڕەگەز و جۆری ئامێر",
+      genderHeading: "دابەشبوونی ڕەگەز",
+      genderUnlinked: "پێویستی بە GA4 Signals هەیە",
+      genderMale: "پیاو",
+      genderFemale: "ئافرەت",
+      genderNote: "لەسەر GitHub Pagesـی Static ناتوانرێت ڕەگەزی سەردانیکار بزانرێت تا بە Google Analytics 4 نەبەسترێتەوە.",
+      deviceMobile: "مۆبایل / تابلێت",
+      deviceDesktop: "کۆمپیوتەر",
+      langKuLabel: "ڕووکاری کوردی",
+      langEnLabel: "ڕووکاری ئینگلیزی",
+      panelTopEvents: "زۆرترین کۆنفرانسی بینراو",
+      noViewsYet: "هێشتا هیچ کۆنفرانسێک نەکراوەتەوە.",
+      panelCatalog: "دۆخی ناوەڕۆکی ماڵپەڕ",
+      viewsWord: "بینین",
+      visitsWord: "سەردان",
       markedPostedToast: "کۆنفرانسەکە خرایە لیستی پۆستکراوەکان",
       markedUnpostedToast: "کۆنفرانسەکە کرایەوە بە پۆستنەکراو",
       markedSuitableToast: "کۆنفرانسەکە دیاریکرا وەک: گونجاو بۆ پۆست",
@@ -200,11 +239,43 @@
       undoneToast: "Change undone",
       redoneToast: "Change redone",
       pinTitle: "Security Verification",
-      pinDesc: "Please enter the PIN code to update Post or Suitability status:",
+      pinDesc: "Please enter the PIN code to continue:",
       pinWrong: "Incorrect PIN! Please try again.",
       pinCancel: "Cancel",
       pinConfirm: "Verify",
       unlockedToast: "Verified",
+      analyticsBadge: "Live Browser Telemetry",
+      analyticsTitle: "Foresight Visitors & Engagement Dashboard",
+      analyticsReset: "Reset Local Telemetry",
+      analyticsResetConfirm: "Click again to confirm reset",
+      analyticsResetDone: "Local telemetry cleared",
+      analyticsClose: "Close",
+      analyticsNoticeText: "Daily/monthly visits, dwell time, device ratios, and conference views are recorded genuinely in this browser. Because this site is pure static GitHub Pages without a backend, cross-visitor global traffic across other people's devices and visitor Gender (Male/Female) require connecting Google Analytics 4 or Firebase — zero mock numbers are fabricated here.",
+      kpiToday: "Recorded Visits Today",
+      kpiMonth: "Recorded This Month",
+      kpiTotalSub: "Total recorded:",
+      kpiDwell: "Avg. Dwell Time",
+      kpiLiveSession: "Current session:",
+      kpiOpens: "Conference Opens",
+      kpiUniqueConfs: "unique explored",
+      chartTitle: "Daily & Monthly Activity",
+      chartDaily: "Last 7 Days",
+      chartMonthly: "Last 6 Months",
+      panelDemographics: "Gender & Device Split",
+      genderHeading: "Visitor Gender",
+      genderUnlinked: "Requires GA4 Signals",
+      genderMale: "Male",
+      genderFemale: "Female",
+      genderNote: "Static GitHub Pages cannot identify visitor gender without Google Analytics 4 Signals / Auth.",
+      deviceMobile: "Mobile / Tablet",
+      deviceDesktop: "Desktop",
+      langKuLabel: "Kurdish UI",
+      langEnLabel: "English UI",
+      panelTopEvents: "Most Viewed Conferences",
+      noViewsYet: "No conference details opened yet.",
+      panelCatalog: "Catalog & Post Readiness",
+      viewsWord: "views",
+      visitsWord: "visits",
       markedPostedToast: "Marked as Posted",
       markedUnpostedToast: "Marked as Not Posted",
       markedSuitableToast: "Marked as Suitable for Post",
@@ -454,6 +525,12 @@
     themeBtn: document.getElementById('themeToggleBtn'),
     langBtn: document.getElementById('langToggleBtn'),
     langText: document.getElementById('langText'),
+    brandLogoTrigger: document.getElementById('brandLogoTrigger'),
+    analyticsModalOverlay: document.getElementById('analyticsModalOverlay'),
+    analyticsModalBody: document.getElementById('analyticsModalBody'),
+    analyticsCloseBtn: document.getElementById('analyticsCloseBtn'),
+    analyticsCloseFooterBtn: document.getElementById('analyticsCloseFooterBtn'),
+    analyticsResetBtn: document.getElementById('analyticsResetBtn'),
     historyBar: document.getElementById('historyControlBar'),
     undoBtn: document.getElementById('undoBtn'),
     redoBtn: document.getElementById('redoBtn'),
@@ -513,6 +590,8 @@
     if (!action) return;
     if (action.type === 'set-field') {
       applyFieldChange(action.id, action.field, action.value);
+    } else if (action.type === 'open-analytics') {
+      openAnalyticsModal();
     }
   }
 
@@ -524,9 +603,119 @@
     openPinModal(action);
   }
 
+  function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function getCurrentMonthKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+  }
+
+  function createEmptyAnalytics() {
+    return {
+      totalVisits: 0,
+      totalDwellSeconds: 0,
+      totalEventOpens: 0,
+      daily: {},
+      monthly: {},
+      devices: { desktop: 0, mobile: 0 },
+      langs: { ku: 0, en: 0 },
+      themes: { light: 0, dark: 0 },
+      eventViews: {}
+    };
+  }
+
+  function loadAnalyticsData() {
+    const base = createEmptyAnalytics();
+    const saved = loadJsonStorage(ANALYTICS_KEY);
+    return {
+      ...base,
+      ...saved,
+      daily: saved.daily || {},
+      monthly: saved.monthly || {},
+      devices: { ...base.devices, ...(saved.devices || {}) },
+      langs: { ...base.langs, ...(saved.langs || {}) },
+      themes: { ...base.themes, ...(saved.themes || {}) },
+      eventViews: saved.eventViews || {}
+    };
+  }
+
+  function saveAnalyticsData() {
+    saveJsonStorage(ANALYTICS_KEY, analyticsData);
+  }
+
+  function flushDwellTime() {
+    if (!analyticsVisibleSince) return;
+    const now = Date.now();
+    const deltaMs = now - analyticsVisibleSince;
+    if (deltaMs < 1000) return;
+
+    const wholeSec = Math.floor(deltaMs / 1000);
+    analyticsVisibleSince += wholeSec * 1000;
+    analyticsSessionVisibleMs += wholeSec * 1000;
+
+    const dayKey = getTodayKey();
+    const monthKey = getCurrentMonthKey();
+
+    if (!analyticsData.daily[dayKey]) analyticsData.daily[dayKey] = { visits: 0, dwellSeconds: 0 };
+    if (!analyticsData.monthly[monthKey]) analyticsData.monthly[monthKey] = { visits: 0, dwellSeconds: 0 };
+
+    analyticsData.totalDwellSeconds += wholeSec;
+    analyticsData.daily[dayKey].dwellSeconds += wholeSec;
+    analyticsData.monthly[monthKey].dwellSeconds += wholeSec;
+    saveAnalyticsData();
+  }
+
+  function initAnalyticsTracking() {
+    const dayKey = getTodayKey();
+    const monthKey = getCurrentMonthKey();
+    const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '') || window.innerWidth < 768;
+
+    if (!analyticsData.daily[dayKey]) analyticsData.daily[dayKey] = { visits: 0, dwellSeconds: 0 };
+    if (!analyticsData.monthly[monthKey]) analyticsData.monthly[monthKey] = { visits: 0, dwellSeconds: 0 };
+
+    analyticsData.totalVisits += 1;
+    analyticsData.daily[dayKey].visits += 1;
+    analyticsData.monthly[monthKey].visits += 1;
+    analyticsData.devices[isMobile ? 'mobile' : 'desktop'] += 1;
+    analyticsData.langs[currentLang === 'en' ? 'en' : 'ku'] += 1;
+    analyticsData.themes[currentTheme === 'dark' ? 'dark' : 'light'] += 1;
+    saveAnalyticsData();
+
+    analyticsVisibleSince = document.visibilityState === 'visible' ? Date.now() : 0;
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        flushDwellTime();
+        analyticsVisibleSince = 0;
+      } else {
+        analyticsVisibleSince = Date.now();
+      }
+    });
+
+    window.addEventListener('pagehide', flushDwellTime);
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        flushDwellTime();
+      }
+    }, 5000);
+  }
+
+  function formatDuration(sec) {
+    const s = Math.max(0, Math.round(sec));
+    const hrs = Math.floor(s / 3600);
+    const mins = Math.floor((s % 3600) / 60);
+    const rem = s % 60;
+    if (hrs > 0) return `${hrs}:${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+    return `${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
+  }
+
   function init() {
     setTheme(currentTheme);
     setLanguage(currentLang, false);
+    initAnalyticsTracking();
     populateFilterDropdowns();
     renderStatistics();
     bindEvents();
@@ -957,6 +1146,10 @@
     const e = events.find(ev => ev.id === id);
     if (!e) return;
 
+    analyticsData.eventViews[id] = (analyticsData.eventViews[id] || 0) + 1;
+    analyticsData.totalEventOpens = (analyticsData.totalEventOpens || 0) + 1;
+    saveAnalyticsData();
+
     activeModalEventId = id;
     window.location.hash = `event=${id}`;
 
@@ -1062,6 +1255,254 @@
     }
   }
 
+  function openAnalyticsModal() {
+    if (!elements.analyticsModalOverlay) return;
+    flushDwellTime();
+    analyticsResetArmed = false;
+    if (elements.analyticsResetBtn) {
+      elements.analyticsResetBtn.textContent = i18n[currentLang].analyticsReset;
+    }
+    renderAnalyticsDashboard();
+    elements.analyticsModalOverlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+
+    if (analyticsTickerId) clearInterval(analyticsTickerId);
+    analyticsTickerId = setInterval(() => {
+      const liveEl = document.getElementById('analyticsLiveSessionVal');
+      if (liveEl) {
+        const extraSec = analyticsVisibleSince ? Math.floor((Date.now() - analyticsVisibleSince) / 1000) : 0;
+        const curSec = Math.floor(analyticsSessionVisibleMs / 1000) + extraSec;
+        liveEl.textContent = formatDuration(curSec);
+      }
+    }, 1000);
+  }
+
+  function closeAnalyticsModal() {
+    if (!elements.analyticsModalOverlay) return;
+    elements.analyticsModalOverlay.classList.remove('active');
+    document.body.style.overflow = '';
+    if (analyticsTickerId) {
+      clearInterval(analyticsTickerId);
+      analyticsTickerId = null;
+    }
+  }
+
+  function renderAnalyticsDashboard() {
+    if (!elements.analyticsModalBody) return;
+    const t = i18n[currentLang];
+    const events = getEvents();
+    const dayKey = getTodayKey();
+    const monthKey = getCurrentMonthKey();
+
+    const todayVisits = analyticsData.daily[dayKey]?.visits || 0;
+    const monthVisits = analyticsData.monthly[monthKey]?.visits || 0;
+    const totalVisits = analyticsData.totalVisits || 0;
+
+    const avgDwellSec = totalVisits > 0 ? Math.round((analyticsData.totalDwellSeconds || 0) / totalVisits) : 0;
+    const extraSec = analyticsVisibleSince ? Math.floor((Date.now() - analyticsVisibleSince) / 1000) : 0;
+    const currentSessionSec = Math.floor(analyticsSessionVisibleMs / 1000) + extraSec;
+
+    const totalOpens = analyticsData.totalEventOpens || 0;
+    const uniqueViewed = Object.keys(analyticsData.eventViews || {}).filter(k => analyticsData.eventViews[k] > 0).length;
+
+    const series = [];
+    const now = new Date();
+    if (analyticsChartPeriod === 'daily') {
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const label = `${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getDate()).padStart(2, '0')}`;
+        const val = analyticsData.daily[k]?.visits || 0;
+        const dwell = analyticsData.daily[k]?.dwellSeconds || 0;
+        series.push({ label, val, dwell });
+      }
+    } else {
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        const label = formatMonthYearLabel(k).slice(0, 3) + ' ' + String(d.getFullYear()).slice(2);
+        const val = analyticsData.monthly[k]?.visits || 0;
+        const dwell = analyticsData.monthly[k]?.dwellSeconds || 0;
+        series.push({ label, val, dwell });
+      }
+    }
+
+    const maxChartVal = Math.max(1, ...series.map(item => item.val));
+    const barsHtml = series.map(item => {
+      const pct = Math.max(item.val > 0 ? 12 : 4, Math.round((item.val / maxChartVal) * 100));
+      return `
+        <div class="chart-bar-col" title="${item.label}: ${item.val} ${t.visitsWord} · ${formatDuration(item.dwell)}">
+          <span class="chart-bar-num">${item.val}</span>
+          <div class="chart-bar-track">
+            <div class="chart-bar-fill" style="height: ${pct}%"></div>
+          </div>
+          <span class="chart-bar-label">${item.label}</span>
+        </div>
+      `;
+    }).join('');
+
+    const devTotal = Math.max(1, (analyticsData.devices.mobile || 0) + (analyticsData.devices.desktop || 0));
+    const mobilePct = Math.round(((analyticsData.devices.mobile || 0) / devTotal) * 100);
+    const desktopPct = 100 - mobilePct;
+
+    const langTotal = Math.max(1, (analyticsData.langs.ku || 0) + (analyticsData.langs.en || 0));
+    const kuPct = Math.round(((analyticsData.langs.ku || 0) / langTotal) * 100);
+    const enPct = 100 - kuPct;
+
+    const topEvents = Object.entries(analyticsData.eventViews || {})
+      .filter(([, count]) => count > 0)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([id, count]) => {
+        const ev = events.find(x => x.id === id);
+        if (!ev) return '';
+        const name = currentLang === 'ku' ? ev.title_ku : ev.title_en;
+        return `
+          <div class="top-event-row">
+            <div class="top-event-left">
+              <img src="${ev.flagImg}" alt="" class="country-flag-img" />
+              <span class="top-event-name">${name}</span>
+            </div>
+            <span class="top-event-count">${count} ${t.viewsWord}</span>
+          </div>
+        `;
+      })
+      .filter(Boolean)
+      .join('');
+
+    const totalEvents = events.length || 1;
+    const postedCount = events.filter(e => isEventPosted(e)).length;
+    const suitableCount = events.filter(e => isEventSuitable(e)).length;
+    const medCount = events.filter(e => e.category === 'medical').length;
+    const postedPct = Math.round((postedCount / totalEvents) * 100);
+    const suitablePct = Math.round((suitableCount / totalEvents) * 100);
+    const medPct = Math.round((medCount / totalEvents) * 100);
+
+    elements.analyticsModalBody.innerHTML = `
+      <div class="analytics-notice">
+        <svg class="analytics-notice-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        <span>${t.analyticsNoticeText}</span>
+      </div>
+
+      <div class="analytics-kpi-grid">
+        <div class="analytics-kpi-card">
+          <span class="kpi-label">${t.kpiToday}</span>
+          <span class="kpi-value">${todayVisits}</span>
+          <span class="kpi-sub" dir="ltr">${dayKey}</span>
+        </div>
+        <div class="analytics-kpi-card">
+          <span class="kpi-label">${t.kpiMonth}</span>
+          <span class="kpi-value">${monthVisits}</span>
+          <span class="kpi-sub">${t.kpiTotalSub} ${totalVisits}</span>
+        </div>
+        <div class="analytics-kpi-card">
+          <span class="kpi-label">${t.kpiDwell}</span>
+          <span class="kpi-value">${formatDuration(avgDwellSec)}</span>
+          <span class="kpi-sub">${t.kpiLiveSession} <span id="analyticsLiveSessionVal" dir="ltr">${formatDuration(currentSessionSec)}</span></span>
+        </div>
+        <div class="analytics-kpi-card">
+          <span class="kpi-label">${t.kpiOpens}</span>
+          <span class="kpi-value">${totalOpens}</span>
+          <span class="kpi-sub">${uniqueViewed} / ${events.length} ${t.kpiUniqueConfs}</span>
+        </div>
+      </div>
+
+      <div class="analytics-main-grid">
+        <div class="analytics-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">${t.chartTitle}</h3>
+            <div class="chart-period-tabs" id="analyticsChartTabs">
+              <button type="button" class="chart-tab-btn ${analyticsChartPeriod === 'daily' ? 'active' : ''}" data-chart-period="daily">${t.chartDaily}</button>
+              <button type="button" class="chart-tab-btn ${analyticsChartPeriod === 'monthly' ? 'active' : ''}" data-chart-period="monthly">${t.chartMonthly}</button>
+            </div>
+          </div>
+          <div class="analytics-bar-chart" style="grid-template-columns: repeat(${series.length}, minmax(0, 1fr));">
+            ${barsHtml}
+          </div>
+        </div>
+
+        <div class="analytics-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">${t.panelDemographics}</h3>
+          </div>
+
+          <div class="gender-status-box">
+            <div class="gender-status-top">
+              <strong style="font-size:0.84rem;">${t.genderHeading}</strong>
+              <span class="gender-badge-unlinked">${t.genderUnlinked}</span>
+            </div>
+            <div class="gender-pair-row">
+              <div class="gender-pill-box"><span>${t.genderMale}</span><span>—</span></div>
+              <div class="gender-pill-box"><span>${t.genderFemale}</span><span>—</span></div>
+            </div>
+            <div class="gender-note">${t.genderNote}</div>
+          </div>
+
+          <div class="metric-bars-list">
+            <div class="metric-bar-item">
+              <div class="metric-bar-head"><span>${t.deviceMobile}</span><span class="metric-bar-val">${mobilePct}% (${analyticsData.devices.mobile || 0})</span></div>
+              <div class="metric-bar-rail"><div class="metric-bar-progress" style="width:${mobilePct}%"></div></div>
+            </div>
+            <div class="metric-bar-item">
+              <div class="metric-bar-head"><span>${t.deviceDesktop}</span><span class="metric-bar-val">${desktopPct}% (${analyticsData.devices.desktop || 0})</span></div>
+              <div class="metric-bar-rail"><div class="metric-bar-progress" style="width:${desktopPct}%"></div></div>
+            </div>
+            <div class="metric-bar-item">
+              <div class="metric-bar-head"><span>${t.langKuLabel} / ${t.langEnLabel}</span><span class="metric-bar-val">${kuPct}% / ${enPct}%</span></div>
+              <div class="metric-bar-rail"><div class="metric-bar-progress is-green" style="width:${kuPct}%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="analytics-bottom-grid">
+        <div class="analytics-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">${t.panelTopEvents}</h3>
+          </div>
+          <div class="top-events-list">
+            ${topEvents || `<p style="font-size:0.83rem; color:var(--text-muted);">${t.noViewsYet}</p>`}
+          </div>
+        </div>
+
+        <div class="analytics-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">${t.panelCatalog}</h3>
+          </div>
+          <div class="metric-bars-list">
+            <div class="metric-bar-item">
+              <div class="metric-bar-head"><span>${t.postFilterPosted}</span><span class="metric-bar-val">${postedCount} / ${events.length} (${postedPct}%)</span></div>
+              <div class="metric-bar-rail"><div class="metric-bar-progress is-green" style="width:${postedPct}%"></div></div>
+            </div>
+            <div class="metric-bar-item">
+              <div class="metric-bar-head"><span>${t.suitFilterSuitable}</span><span class="metric-bar-val">${suitableCount} / ${events.length} (${suitablePct}%)</span></div>
+              <div class="metric-bar-rail"><div class="metric-bar-progress" style="width:${suitablePct}%"></div></div>
+            </div>
+            <div class="metric-bar-item">
+              <div class="metric-bar-head"><span>${t.badgeMedical} / ${t.badgeTech}</span><span class="metric-bar-val">${medCount} / ${events.length - medCount}</span></div>
+              <div class="metric-bar-rail"><div class="metric-bar-progress is-amber" style="width:${medPct}%"></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const tabsContainer = document.getElementById('analyticsChartTabs');
+    if (tabsContainer) {
+      tabsContainer.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('.chart-tab-btn[data-chart-period]');
+        if (!btn) return;
+        analyticsChartPeriod = btn.getAttribute('data-chart-period');
+        renderAnalyticsDashboard();
+      });
+    }
+  }
+
   function closeModal() {
     elements.modalOverlay.classList.remove('active');
     document.body.style.overflow = '';
@@ -1102,6 +1543,55 @@
     if (elements.langBtn) {
       elements.langBtn.addEventListener('click', () => {
         setLanguage(currentLang === 'ku' ? 'en' : 'ku');
+        if (elements.analyticsModalOverlay && elements.analyticsModalOverlay.classList.contains('active')) {
+          renderAnalyticsDashboard();
+        }
+      });
+    }
+
+    if (elements.brandLogoTrigger) {
+      let lastLogoTap = 0;
+      const triggerAnalyticsCheck = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        requireUnlockFor({ type: 'open-analytics' });
+      };
+
+      elements.brandLogoTrigger.addEventListener('dblclick', triggerAnalyticsCheck);
+      elements.brandLogoTrigger.addEventListener('touchend', (e) => {
+        const now = Date.now();
+        if (now - lastLogoTap > 0 && now - lastLogoTap < 340) {
+          lastLogoTap = 0;
+          triggerAnalyticsCheck(e);
+        } else {
+          lastLogoTap = now;
+        }
+      });
+    }
+
+    if (elements.analyticsCloseBtn) elements.analyticsCloseBtn.addEventListener('click', closeAnalyticsModal);
+    if (elements.analyticsCloseFooterBtn) elements.analyticsCloseFooterBtn.addEventListener('click', closeAnalyticsModal);
+    if (elements.analyticsModalOverlay) {
+      elements.analyticsModalOverlay.addEventListener('click', (e) => {
+        if (e.target === elements.analyticsModalOverlay) closeAnalyticsModal();
+      });
+    }
+    if (elements.analyticsResetBtn) {
+      elements.analyticsResetBtn.addEventListener('click', () => {
+        const t = i18n[currentLang];
+        if (!analyticsResetArmed) {
+          analyticsResetArmed = true;
+          elements.analyticsResetBtn.textContent = t.analyticsResetConfirm;
+          return;
+        }
+        analyticsResetArmed = false;
+        analyticsData = createEmptyAnalytics();
+        saveAnalyticsData();
+        analyticsSessionVisibleMs = 0;
+        analyticsVisibleSince = Date.now();
+        elements.analyticsResetBtn.textContent = t.analyticsReset;
+        renderAnalyticsDashboard();
+        showToast(t.analyticsResetDone);
       });
     }
 
@@ -1311,6 +1801,8 @@
       if (e.key === 'Escape') {
         if (elements.pinModalOverlay && elements.pinModalOverlay.classList.contains('active')) {
           closePinModal();
+        } else if (elements.analyticsModalOverlay && elements.analyticsModalOverlay.classList.contains('active')) {
+          closeAnalyticsModal();
         } else if (elements.modalOverlay.classList.contains('active')) {
           closeModal();
         }
