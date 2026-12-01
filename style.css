@@ -772,6 +772,19 @@ body[dir="ltr"] .search-input { padding: 0 0.95rem 0 2.65rem; }
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
+.select-control optgroup {
+  background: var(--bg-surface);
+  color: var(--accent);
+  font-family: var(--font-en);
+  font-weight: 700;
+}
+
+.select-control option {
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
 .reset-filters-btn {
   height: 40px;
   align-self: flex-end;

@@ -246,17 +246,15 @@
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   }
 
-  function formatMonthYearLabel(key, lang) {
+  function formatMonthYearLabel(key) {
     if (!key) return '';
     const [year, month] = key.split('-');
     const mNum = parseInt(month, 10);
-    const monthNamesEn = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-    const monthNamesKu = [
-      "کانوونی دووەم (١)", "شوبات (٢)", "ئازار (٣)", "نیسان (٤)",
-      "ئایار (٥)", "حوزەیران (٦)", "تەممووز (٧)", "ئاب (٨)",
-      "ئەیلوول (٩)", "تشرینی یەکەم (١٠)", "تشرینی دووەم (١١)", "کانوونی یەکەم (١٢)"
+    const monthNames = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
     ];
-    return lang === 'ku' ? `${monthNamesKu[mNum - 1]} ${year}` : `${monthNamesEn[mNum - 1]} ${year}`;
+    return `${monthNames[mNum - 1]} ${year}`;
   }
 
   function isEventPosted(event) {
@@ -585,13 +583,13 @@
     });
 
     const prevCountry = elements.countrySelect.value || 'all';
-    elements.countrySelect.innerHTML = `<option value="all">${t.filterCountryAll} (${events.length})</option>`;
+    elements.countrySelect.innerHTML = `<option value="all">${t.filterCountryAll} · ${events.length}</option>`;
     Array.from(countriesMap.entries())
       .sort((a, b) => b[1].count - a[1].count)
       .forEach(([key, val]) => {
         const opt = document.createElement('option');
         opt.value = key;
-        opt.textContent = `${val.name} (${val.count})`;
+        opt.textContent = `${val.name} · ${val.count}`;
         elements.countrySelect.appendChild(opt);
       });
     elements.countrySelect.value = prevCountry;
@@ -604,14 +602,33 @@
 
     const prevMonth = elements.monthYearSelect.value || 'all';
     elements.monthYearSelect.innerHTML = `<option value="all">${t.filterDateAll}</option>`;
+
+    const yearsMap = new Map();
     Array.from(monthCounts.keys())
       .sort()
       .forEach(k => {
+        const year = k.split('-')[0];
+        if (!yearsMap.has(year)) yearsMap.set(year, []);
+        yearsMap.get(year).push(k);
+      });
+
+    yearsMap.forEach((keys, year) => {
+      const group = document.createElement('optgroup');
+      group.label = year;
+      keys.forEach(k => {
+        const count = monthCounts.get(k);
+        const label = formatMonthYearLabel(k);
         const opt = document.createElement('option');
         opt.value = k;
-        opt.textContent = `${formatMonthYearLabel(k, currentLang)} (${monthCounts.get(k)})`;
-        elements.monthYearSelect.appendChild(opt);
+        if (currentLang === 'ku') {
+          opt.textContent = `\u2066${label}\u2069  ·  ${count} کۆنفرانس`;
+        } else {
+          opt.textContent = `${label}  ·  ${count} ${count === 1 ? 'event' : 'events'}`;
+        }
+        group.appendChild(opt);
       });
+      elements.monthYearSelect.appendChild(group);
+    });
     elements.monthYearSelect.value = prevMonth;
   }
 
