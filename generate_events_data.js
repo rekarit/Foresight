@@ -1714,6 +1714,7 @@ const DEFAULT_POSTED_IDS = new Set([
 
 events.forEach(ev => {
   ev.posted = DEFAULT_POSTED_IDS.has(ev.id);
+  ev.suitable = true;
 });
 
 const medCount = events.filter(e => e.category === 'medical').length;

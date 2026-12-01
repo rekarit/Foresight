@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="style.css?v=20261129_v9" />
+  <link rel="stylesheet" href="style.css?v=20261201_v10" />
 </head>
 <body>
 
@@ -25,6 +25,32 @@
           <span class="brand-tagline" data-i18n="brandTagline">ڕاوێژکاریی ڤیزا و خزمەتگوزارییە ئەکادیمییەکان</span>
         </div>
       </a>
+
+      <!-- AUTO-HIDE UNDO / REDO TITLE-BAR CONTROL (ACTIVE FOR 10 MIN AFTER ACTION) -->
+      <div class="history-control-bar" id="historyControlBar" aria-hidden="true" role="region" aria-label="Undo and Redo">
+        <button type="button" class="history-action-btn" id="undoBtn" disabled title="گەڕانەوە (Ctrl+Z)" aria-label="Undo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7v6h6"></path>
+            <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"></path>
+          </svg>
+          <span class="history-btn-text" data-i18n="undoBtn">گەڕانەوە</span>
+          <span class="history-count-badge" id="undoCountBadge">0</span>
+        </button>
+
+        <button type="button" class="history-action-btn" id="redoBtn" disabled title="چوونەوە پێش (Ctrl+Y)" aria-label="Redo">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 7v6h-6"></path>
+            <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"></path>
+          </svg>
+          <span class="history-btn-text" data-i18n="redoBtn">پێشەوە</span>
+          <span class="history-count-badge" id="redoCountBadge">0</span>
+        </button>
+
+        <span class="history-timer-chip" id="historyTimerChip" title="کاتی ماوە بۆ گەڕانەوە">
+          <span class="history-live-dot"></span>
+          <span id="historyTimerText">10:00</span>
+        </span>
+      </div>
 
       <div class="header-actions">
         <button class="icon-toggle-btn" id="themeToggleBtn" aria-label="Toggle Dark Mode" title="Dark / Light Mode">
@@ -58,12 +84,15 @@
 
   <!-- ================= MAIN CONTENT ================= -->
   <main>
-    <!-- MINIMALIST PAGE HEADER -->
+    <!-- REFINED EDITORIAL PAGE HEADER -->
     <section class="page-intro">
       <div class="container">
         <div class="page-intro-inner">
           <div class="page-intro-text">
-            <span class="page-kicker" data-i18n="heroBadge">ڕێبەری کۆنفرانس و پێشانگا نێودەوڵەتییەکان ٢٠٢٦ – ٢٠٢٧</span>
+            <span class="page-kicker">
+              <span class="kicker-dot"></span>
+              <span data-i18n="heroBadge">ڕێبەری کۆنفرانس و پێشانگا نێودەوڵەتییەکان ٢٠٢٦ – ٢٠٢٧</span>
+            </span>
             <h1 class="page-title" data-i18n="heroTitle">پێرستی گشتیی کۆنفرانس و پێشانگاکان</h1>
           </div>
 
@@ -147,22 +176,39 @@
           </button>
         </div>
 
-        <!-- Posted Status Segmented Filter -->
+        <!-- Dual Status Segmented Filters: Post Status + Post Suitability -->
         <div class="post-filter-bar" id="postFilterBar">
           <div class="post-segmented-group" id="postFilterGroup" role="group" aria-label="Posted status filter">
             <button class="post-seg-btn active" data-post-filter="all">
               <span data-i18n="postFilterAll">گشت پۆستەکان</span>
               <span class="pill-badge" id="badgePostAll">40</span>
             </button>
-            <button class="post-seg-btn drop-target" data-post-filter="posted" data-drop-posted="true">
+            <button class="post-seg-btn drop-target" data-post-filter="posted" data-drop-field="posted" data-drop-value="true">
               <span class="status-dot dot-posted"></span>
               <span data-i18n="postFilterPosted">پۆستکراو</span>
               <span class="pill-badge" id="badgePostPosted">3</span>
             </button>
-            <button class="post-seg-btn drop-target" data-post-filter="unposted" data-drop-posted="false">
+            <button class="post-seg-btn drop-target" data-post-filter="unposted" data-drop-field="posted" data-drop-value="false">
               <span class="status-dot dot-unposted"></span>
               <span data-i18n="postFilterUnposted">پۆستنەکراو</span>
               <span class="pill-badge" id="badgePostUnposted">37</span>
+            </button>
+          </div>
+
+          <div class="post-segmented-group" id="suitabilityFilterGroup" role="group" aria-label="Post suitability filter">
+            <button class="post-seg-btn active" data-suit-filter="all">
+              <span data-i18n="suitFilterAll">هەموو وادەکان</span>
+              <span class="pill-badge" id="badgeSuitAll">40</span>
+            </button>
+            <button class="post-seg-btn drop-target" data-suit-filter="suitable" data-drop-field="suitable" data-drop-value="true">
+              <span class="status-dot dot-suitable"></span>
+              <span data-i18n="suitFilterSuitable">گونجاو بۆ پۆست</span>
+              <span class="pill-badge" id="badgeSuitSuitable">40</span>
+            </button>
+            <button class="post-seg-btn drop-target" data-suit-filter="unsuitable" data-drop-field="suitable" data-drop-value="false">
+              <span class="status-dot dot-unsuitable"></span>
+              <span data-i18n="suitFilterUnsuitable">نەگونجاو بۆ پۆست بەهۆی نزیکی وادەکەیەوە</span>
+              <span class="pill-badge" id="badgeSuitUnsuitable">0</span>
             </button>
           </div>
         </div>
@@ -229,31 +275,70 @@
     </div>
   </main>
 
-  <!-- ================= FLOATING DRAG & DROP BAR ================= -->
+  <!-- ================= FLOATING 4-ZONE DRAG & DROP BAR ================= -->
   <div class="drag-drop-dock" id="dragDropDock" aria-hidden="true">
-    <div class="drag-drop-zone drop-target drop-zone-posted" data-drop-posted="true">
-      <div class="drop-zone-icon drop-icon-posted">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
-          <polyline points="22 4 12 14.01 9 11.01"></polyline>
-        </svg>
-      </div>
-      <div class="drop-zone-copy">
-        <strong class="drop-zone-title" data-i18n="postFilterPosted">پۆستکراو</strong>
-        <span class="drop-zone-sub" data-i18n="dropPostedZone">کارتەکە بخەرە ئێرە بۆ پۆستکراو</span>
+    <div class="drag-drop-group">
+      <div class="drag-drop-group-label" data-i18n="dropGroupPost">دۆخی پۆستکردن</div>
+      <div class="drag-drop-pair">
+        <div class="drag-drop-zone drop-target drop-zone-posted" data-drop-field="posted" data-drop-value="true">
+          <div class="drop-zone-icon drop-icon-posted">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+              <polyline points="22 4 12 14.01 9 11.01"></polyline>
+            </svg>
+          </div>
+          <div class="drop-zone-copy">
+            <strong class="drop-zone-title" data-i18n="postFilterPosted">پۆستکراو</strong>
+            <span class="drop-zone-sub" data-i18n="dropPostedZone">کارتەکە بخەرە ئێرە بۆ پۆستکراو</span>
+          </div>
+        </div>
+
+        <div class="drag-drop-zone drop-target drop-zone-unposted" data-drop-field="posted" data-drop-value="false">
+          <div class="drop-zone-icon drop-icon-unposted">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+          </div>
+          <div class="drop-zone-copy">
+            <strong class="drop-zone-title" data-i18n="postFilterUnposted">پۆستنەکراو</strong>
+            <span class="drop-zone-sub" data-i18n="dropUnpostedZone">کارتەکە بخەرە ئێرە بۆ پۆستنەکراو</span>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="drag-drop-zone drop-target drop-zone-unposted" data-drop-posted="false">
-      <div class="drop-zone-icon drop-icon-unposted">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"></circle>
-          <line x1="8" y1="12" x2="16" y2="12"></line>
-        </svg>
-      </div>
-      <div class="drop-zone-copy">
-        <strong class="drop-zone-title" data-i18n="postFilterUnposted">پۆستنەکراو</strong>
-        <span class="drop-zone-sub" data-i18n="dropUnpostedZone">کارتەکە بخەرە ئێرە بۆ پۆستنەکراو</span>
+    <div class="drag-drop-group">
+      <div class="drag-drop-group-label" data-i18n="dropGroupSuitability">گونجاویی وادە بۆ پۆست</div>
+      <div class="drag-drop-pair">
+        <div class="drag-drop-zone drop-target drop-zone-suitable" data-drop-field="suitable" data-drop-value="true">
+          <div class="drop-zone-icon drop-icon-suitable">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+              <polyline points="9 16 11 18 15 14"></polyline>
+            </svg>
+          </div>
+          <div class="drop-zone-copy">
+            <strong class="drop-zone-title" data-i18n="suitFilterSuitable">گونجاو بۆ پۆست</strong>
+            <span class="drop-zone-sub" data-i18n="dropSuitableZone">وادەکەی گونجاوە بۆ بڵاوکردنەوە</span>
+          </div>
+        </div>
+
+        <div class="drag-drop-zone drop-target drop-zone-unsuitable" data-drop-field="suitable" data-drop-value="false">
+          <div class="drop-zone-icon drop-icon-unsuitable">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </div>
+          <div class="drop-zone-copy">
+            <strong class="drop-zone-title" data-i18n="suitFilterUnsuitable">نەگونجاو بۆ پۆست بەهۆی نزیکی وادەکەیەوە</strong>
+            <span class="drop-zone-sub" data-i18n="dropUnsuitableZone">کاتەکەی زۆر نزیکە بۆ پۆستکردن</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -270,7 +355,7 @@
         <span class="pin-title" id="pinModalTitle" data-i18n="pinTitle">پشتڕاستکردنەوەی ئاسایش</span>
         <button class="modal-close-btn" id="pinCloseBtn" type="button" aria-label="Close">✕</button>
       </div>
-      <p class="pin-desc" data-i18n="pinDesc">بۆ گۆڕینی دۆخی پۆستکراو یان پۆستنەکراو، تکایە کۆدی PIN بنووسە:</p>
+      <p class="pin-desc" data-i18n="pinDesc">بۆ گۆڕینی دۆخی پۆست یان گونجاویی وادە، تکایە کۆدی PIN بنووسە:</p>
       <form id="pinForm" class="pin-form" autocomplete="off">
         <input
           type="password"
@@ -301,7 +386,7 @@
     </svg>
   </button>
 
-  <script src="data/events.js?v=20261129_v9"></script>
-  <script src="app.js?v=20261129_v9"></script>
+  <script src="data/events.js?v=20261201_v10"></script>
+  <script src="app.js?v=20261201_v10"></script>
 </body>
 </html>

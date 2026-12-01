@@ -1,6 +1,7 @@
 /**
- * Foresight Conferences & Exhibitions - Modern Clean Interactive Engine
- * Uncluttered 3/2/1-col responsive cards + full-detail modal/bottom-sheet + table index.
+ * Foresight Conferences & Exhibitions - Modern Clean Interactive Engine (v10)
+ * Refined executive cards + Dual PIN-protected Drag & Drop (Posted & Suitability)
+ * + 10-step / 10-minute auto-hiding Undo/Redo (Ctrl+Z / Ctrl+Y + Header Bar).
  */
 
 (function () {
@@ -12,6 +13,7 @@
   let currentTheme = localStorage.getItem('foresight_theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
   let activeTab = 'all';
   let postFilter = 'all'; // 'all' | 'posted' | 'unposted'
+  let suitFilter = 'all'; // 'all' | 'suitable' | 'unsuitable'
   let selectedCountry = 'all';
   let selectedMonthYear = 'all';
   let sortBy = 'pdf-order';
@@ -19,12 +21,22 @@
   let searchQuery = '';
   let activeModalEventId = null;
 
-  const OVERRIDES_KEY = 'foresight_posted_overrides_v1';
+  const POSTED_OVERRIDES_KEY = 'foresight_posted_overrides_v1';
+  const SUIT_OVERRIDES_KEY = 'foresight_suitability_overrides_v1';
   const PIN_B64 = 'NjY1MA==';
-  let isAdminUnlocked = false;
-  let postedOverrides = loadPostedOverrides();
+  const MAX_HISTORY_STEPS = 10;
+  const HISTORY_TTL_MS = 10 * 60 * 1000; // 10 minutes
+
+  let isAdminUnlocked = false; // Purely in-memory: stays unlocked until page refresh
+  let postedOverrides = loadJsonStorage(POSTED_OVERRIDES_KEY);
+  let suitOverrides = loadJsonStorage(SUIT_OVERRIDES_KEY);
   let pendingPinAction = null;
   let draggedEventId = null;
+
+  let undoStack = [];
+  let redoStack = [];
+  let historyExpiresAt = 0;
+  let historyTimerId = null;
 
   const i18n = {
     ku: {
@@ -77,22 +89,40 @@
       tableColStatus: "دۆخ",
       tableColLinks: "بەستەر",
       tableColPosted: "پۆست",
+      tableColSuitability: "گونجاویی وادە",
       postFilterAll: "گشت پۆستەکان",
       postFilterPosted: "پۆستکراو",
       postFilterUnposted: "پۆستنەکراو",
+      suitFilterAll: "هەموو وادەکان",
+      suitFilterSuitable: "گونجاو بۆ پۆست",
+      suitFilterUnsuitable: "نەگونجاو بۆ پۆست بەهۆی نزیکی وادەکەیەوە",
+      suitBadgeUnsuitableShort: "نەگونجاو بەهۆی نزیکی وادە",
       statusPosted: "پۆستکراو",
       statusUnposted: "پۆستنەکراو",
+      dropGroupPost: "دۆخی پۆستکردن",
+      dropGroupSuitability: "گونجاویی وادە بۆ پۆست",
       dropPostedZone: "کارتەکە بخەرە ئێرە بۆ پۆستکراو",
       dropUnpostedZone: "کارتەکە بخەرە ئێرە بۆ پۆستنەکراو",
+      dropSuitableZone: "وادەکەی گونجاوە بۆ بڵاوکردنەوە",
+      dropUnsuitableZone: "کاتەکەی زۆر نزیکە بۆ پۆستکردن",
+      undoBtn: "گەڕانەوە",
+      redoBtn: "پێشەوە",
+      undoTitle: "گەڕانەوە بۆ دواوە (Ctrl+Z)",
+      redoTitle: "چوونەوە پێشەوە (Ctrl+Y)",
+      timerTooltip: "ماوەی چالاکبوونی گەڕانەوە و چوونەوەپێش (١٠ خولەک)",
+      undoneToast: "گۆڕانکارییەکە گەڕێندرایەوە (Undo)",
+      redoneToast: "گۆڕانکارییەکە گەڕێندرایەوە پێشەوە (Redo)",
       pinTitle: "پشتڕاستکردنەوەی ئاسایش",
-      pinDesc: "بۆ گۆڕینی دۆخی پۆستکراو یان پۆستنەکراو، تکایە کۆدی PIN بنووسە:",
+      pinDesc: "بۆ گۆڕینی دۆخی پۆست یان گونجاویی وادە، تکایە کۆدی PIN بنووسە:",
       pinWrong: "کۆدی PIN هەڵەیە! تکایە دووبارە هەوڵبدەرەوە.",
       pinCancel: "پاشگەزبوونەوە",
       pinConfirm: "پشتڕاستکردنەوە",
-      unlockedToast: "دۆخی بەڕێوەبردن کرایەوە",
-      lockedToast: "دۆخی بەڕێوەبردن قوفڵ کرا",
+      unlockedToast: "پشتڕاستکرایەوە",
       markedPostedToast: "کۆنفرانسەکە خرایە لیستی پۆستکراوەکان",
       markedUnpostedToast: "کۆنفرانسەکە کرایەوە بە پۆستنەکراو",
+      markedSuitableToast: "کۆنفرانسەکە دیاریکرا وەک: گونجاو بۆ پۆست",
+      markedUnsuitableToast: "کۆنفرانسەکە دیاریکرا وەک: نەگونجاو بۆ پۆست بەهۆی نزیکی وادەکەیەوە",
+      alreadyInStateToast: "پێشتر لەسەر هەمان دۆخ بوو",
       emptyTitle: "هیچ کۆنفرانسێک نەدۆزرایەوە",
       emptyDesc: "تکایە وشەی گەڕانەکەت بگۆڕە یان فلتەرەکان لابدە."
     },
@@ -146,26 +176,63 @@
       tableColStatus: "Status",
       tableColLinks: "Links",
       tableColPosted: "Post Status",
+      tableColSuitability: "Suitability",
       postFilterAll: "All Posts",
       postFilterPosted: "Posted",
       postFilterUnposted: "Not Posted",
+      suitFilterAll: "All Dates",
+      suitFilterSuitable: "Suitable for Post",
+      suitFilterUnsuitable: "Unsuitable — Too Close",
+      suitBadgeUnsuitableShort: "Too Close to Post",
       statusPosted: "Posted",
       statusUnposted: "Not Posted",
+      dropGroupPost: "Post Status",
+      dropGroupSuitability: "Post Timing Suitability",
       dropPostedZone: "Drop card here to mark Posted",
       dropUnpostedZone: "Drop card here to mark Not Posted",
+      dropSuitableZone: "Timing is suitable for posting",
+      dropUnsuitableZone: "Date is too close for posting",
+      undoBtn: "Undo",
+      redoBtn: "Redo",
+      undoTitle: "Undo (Ctrl+Z)",
+      redoTitle: "Redo (Ctrl+Y)",
+      timerTooltip: "Undo/Redo active window (10 min)",
+      undoneToast: "Change undone",
+      redoneToast: "Change redone",
       pinTitle: "Security Verification",
-      pinDesc: "Please enter the PIN code to change Posted / Not Posted status:",
+      pinDesc: "Please enter the PIN code to update Post or Suitability status:",
       pinWrong: "Incorrect PIN! Please try again.",
       pinCancel: "Cancel",
       pinConfirm: "Verify",
-      unlockedToast: "Edit mode unlocked",
-      lockedToast: "Edit mode locked",
+      unlockedToast: "Verified",
       markedPostedToast: "Marked as Posted",
       markedUnpostedToast: "Marked as Not Posted",
+      markedSuitableToast: "Marked as Suitable for Post",
+      markedUnsuitableToast: "Marked as Unsuitable (Too Close)",
+      alreadyInStateToast: "Already in this state",
       emptyTitle: "No Matching Conferences Found",
       emptyDesc: "Try adjusting your search or resetting the filters."
     }
   };
+
+  function loadJsonStorage(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return {};
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : {};
+    } catch (err) {
+      return {};
+    }
+  }
+
+  function saveJsonStorage(key, obj) {
+    try {
+      localStorage.setItem(key, JSON.stringify(obj));
+    } catch (err) {
+      // ignore storage quota errors
+    }
+  }
 
   function getEventStatus(event) {
     const now = new Date();
@@ -192,25 +259,6 @@
     return lang === 'ku' ? `${monthNamesKu[mNum - 1]} ${year}` : `${monthNamesEn[mNum - 1]} ${year}`;
   }
 
-  function loadPostedOverrides() {
-    try {
-      const raw = localStorage.getItem(OVERRIDES_KEY);
-      if (!raw) return {};
-      const parsed = JSON.parse(raw);
-      return parsed && typeof parsed === 'object' ? parsed : {};
-    } catch (err) {
-      return {};
-    }
-  }
-
-  function savePostedOverrides() {
-    try {
-      localStorage.setItem(OVERRIDES_KEY, JSON.stringify(postedOverrides));
-    } catch (err) {
-      // ignore storage quota errors
-    }
-  }
-
   function isEventPosted(event) {
     if (!event) return false;
     if (Object.prototype.hasOwnProperty.call(postedOverrides, event.id)) {
@@ -219,19 +267,173 @@
     return Boolean(event.posted);
   }
 
-  function setEventPosted(id, newVal) {
+  function isEventSuitable(event) {
+    if (!event) return true;
+    if (Object.prototype.hasOwnProperty.call(suitOverrides, event.id)) {
+      return Boolean(suitOverrides[event.id]);
+    }
+    return event.suitable !== false;
+  }
+
+  function isHistoryActive() {
+    return historyExpiresAt > Date.now() && (undoStack.length > 0 || redoStack.length > 0);
+  }
+
+  function formatCountdown(ms) {
+    const totalSec = Math.max(0, Math.ceil(ms / 1000));
+    const mins = Math.floor(totalSec / 60);
+    const secs = totalSec % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function expireHistoryWindow() {
+    if (historyTimerId) {
+      clearInterval(historyTimerId);
+      historyTimerId = null;
+    }
+    undoStack = [];
+    redoStack = [];
+    historyExpiresAt = 0;
+    updateHistoryUi();
+  }
+
+  function activateHistoryWindow() {
+    historyExpiresAt = Date.now() + HISTORY_TTL_MS;
+    if (!historyTimerId) {
+      historyTimerId = setInterval(() => {
+        if (Date.now() >= historyExpiresAt) {
+          expireHistoryWindow();
+        } else {
+          updateHistoryUi();
+        }
+      }, 1000);
+    }
+    updateHistoryUi();
+  }
+
+  function updateHistoryUi() {
+    if (!elements.historyBar) return;
+    const t = i18n[currentLang];
+    const remaining = historyExpiresAt - Date.now();
+    const visible = remaining > 0 && (undoStack.length > 0 || redoStack.length > 0);
+
+    elements.historyBar.classList.toggle('is-visible', visible);
+    elements.historyBar.setAttribute('aria-hidden', visible ? 'false' : 'true');
+
+    if (!visible) return;
+
+    if (elements.undoBtn) {
+      elements.undoBtn.disabled = undoStack.length === 0;
+      elements.undoBtn.title = t.undoTitle;
+    }
+    if (elements.redoBtn) {
+      elements.redoBtn.disabled = redoStack.length === 0;
+      elements.redoBtn.title = t.redoTitle;
+    }
+    if (elements.undoCountBadge) elements.undoCountBadge.textContent = undoStack.length;
+    if (elements.redoCountBadge) elements.redoCountBadge.textContent = redoStack.length;
+    if (elements.historyTimerText) elements.historyTimerText.textContent = formatCountdown(remaining);
+    if (elements.historyTimerChip) elements.historyTimerChip.title = t.timerTooltip;
+  }
+
+  function applyFieldChange(id, field, newVal) {
     const events = getEvents();
     const target = events.find(ev => ev.id === id);
     if (!target) return;
-    postedOverrides[id] = Boolean(newVal);
-    savePostedOverrides();
+
+    const boolVal = Boolean(newVal);
+    const currentEffective = field === 'posted' ? isEventPosted(target) : isEventSuitable(target);
+    const t = i18n[currentLang];
+
+    if (currentEffective === boolVal) {
+      showToast(t.alreadyInStateToast);
+      return;
+    }
+
+    const storeObj = field === 'posted' ? postedOverrides : suitOverrides;
+    const storeKey = field === 'posted' ? POSTED_OVERRIDES_KEY : SUIT_OVERRIDES_KEY;
+    const hadOverrideBefore = Object.prototype.hasOwnProperty.call(storeObj, id);
+    const prevOverrideVal = hadOverrideBefore ? storeObj[id] : undefined;
+
+    storeObj[id] = boolVal;
+    saveJsonStorage(storeKey, storeObj);
+
+    undoStack.push({
+      id,
+      field,
+      hadOverrideBefore,
+      prevOverrideVal,
+      nextVal: boolVal
+    });
+    if (undoStack.length > MAX_HISTORY_STEPS) {
+      undoStack.shift();
+    }
+    redoStack = [];
+    activateHistoryWindow();
+
     renderStatistics();
     applyFiltersAndRender();
     if (activeModalEventId === id) {
       openModal(id);
     }
-    const t = i18n[currentLang];
-    showToast(newVal ? t.markedPostedToast : t.markedUnpostedToast);
+
+    if (field === 'posted') {
+      showToast(boolVal ? t.markedPostedToast : t.markedUnpostedToast);
+    } else {
+      showToast(boolVal ? t.markedSuitableToast : t.markedUnsuitableToast);
+    }
+  }
+
+  function performUndo() {
+    if (!isAdminUnlocked || !isHistoryActive() || undoStack.length === 0) return;
+
+    const entry = undoStack.pop();
+    redoStack.push(entry);
+    if (redoStack.length > MAX_HISTORY_STEPS) {
+      redoStack.shift();
+    }
+
+    const storeObj = entry.field === 'posted' ? postedOverrides : suitOverrides;
+    const storeKey = entry.field === 'posted' ? POSTED_OVERRIDES_KEY : SUIT_OVERRIDES_KEY;
+
+    if (entry.hadOverrideBefore) {
+      storeObj[entry.id] = entry.prevOverrideVal;
+    } else {
+      delete storeObj[entry.id];
+    }
+    saveJsonStorage(storeKey, storeObj);
+
+    renderStatistics();
+    applyFiltersAndRender();
+    if (activeModalEventId === entry.id) {
+      openModal(entry.id);
+    }
+    updateHistoryUi();
+    showToast(i18n[currentLang].undoneToast);
+  }
+
+  function performRedo() {
+    if (!isAdminUnlocked || !isHistoryActive() || redoStack.length === 0) return;
+
+    const entry = redoStack.pop();
+    undoStack.push(entry);
+    if (undoStack.length > MAX_HISTORY_STEPS) {
+      undoStack.shift();
+    }
+
+    const storeObj = entry.field === 'posted' ? postedOverrides : suitOverrides;
+    const storeKey = entry.field === 'posted' ? POSTED_OVERRIDES_KEY : SUIT_OVERRIDES_KEY;
+
+    storeObj[entry.id] = entry.nextVal;
+    saveJsonStorage(storeKey, storeObj);
+
+    renderStatistics();
+    applyFiltersAndRender();
+    if (activeModalEventId === entry.id) {
+      openModal(entry.id);
+    }
+    updateHistoryUi();
+    showToast(i18n[currentLang].redoneToast);
   }
 
   function renderPostBadgeHtml(event) {
@@ -241,11 +443,28 @@
     return `<span class="table-post-pill ${posted ? 'is-posted' : 'is-unposted'}">${label}</span>`;
   }
 
+  function renderSuitabilityBadgeHtml(event, compact = false) {
+    const t = i18n[currentLang];
+    const suitable = isEventSuitable(event);
+    const label = suitable
+      ? t.suitFilterSuitable
+      : (compact ? t.suitBadgeUnsuitableShort : t.suitFilterUnsuitable);
+    return `<span class="table-post-pill ${suitable ? 'is-suitable' : 'is-unsuitable'}">${label}</span>`;
+  }
+
   const elements = {
     themeBtn: document.getElementById('themeToggleBtn'),
     langBtn: document.getElementById('langToggleBtn'),
     langText: document.getElementById('langText'),
+    historyBar: document.getElementById('historyControlBar'),
+    undoBtn: document.getElementById('undoBtn'),
+    redoBtn: document.getElementById('redoBtn'),
+    undoCountBadge: document.getElementById('undoCountBadge'),
+    redoCountBadge: document.getElementById('redoCountBadge'),
+    historyTimerChip: document.getElementById('historyTimerChip'),
+    historyTimerText: document.getElementById('historyTimerText'),
     postFilterGroup: document.getElementById('postFilterGroup'),
+    suitabilityFilterGroup: document.getElementById('suitabilityFilterGroup'),
     dragDropDock: document.getElementById('dragDropDock'),
     pinModalOverlay: document.getElementById('pinModalOverlay'),
     pinDialog: document.getElementById('pinDialog'),
@@ -294,8 +513,8 @@
 
   function executePinAction(action) {
     if (!action) return;
-    if (action.type === 'set-posted') {
-      setEventPosted(action.id, action.value);
+    if (action.type === 'set-field') {
+      applyFieldChange(action.id, action.field, action.value);
     }
   }
 
@@ -314,6 +533,7 @@
     renderStatistics();
     bindEvents();
     applyFiltersAndRender();
+    updateHistoryUi();
     checkUrlHash();
   }
 
@@ -347,6 +567,7 @@
     if (rerender) {
       populateFilterDropdowns();
       applyFiltersAndRender();
+      updateHistoryUi();
       if (activeModalEventId) openModal(activeModalEventId);
     }
   }
@@ -406,6 +627,8 @@
     const expired = events.filter(e => getEventStatus(e).isExpired).length;
     const postedTotal = events.filter(e => isEventPosted(e)).length;
     const unpostedTotal = total - postedTotal;
+    const suitableTotal = events.filter(e => isEventSuitable(e)).length;
+    const unsuitableTotal = total - suitableTotal;
 
     const setEl = (id, val) => {
       const el = document.getElementById(id);
@@ -426,11 +649,15 @@
     setEl('badgePostAll', total);
     setEl('badgePostPosted', postedTotal);
     setEl('badgePostUnposted', unpostedTotal);
+
+    setEl('badgeSuitAll', total);
+    setEl('badgeSuitSuitable', suitableTotal);
+    setEl('badgeSuitUnsuitable', unsuitableTotal);
   }
 
   function updateActiveFilterIndicator() {
     if (!elements.activeFilterDot) return;
-    const hasFilter = selectedCountry !== 'all' || selectedMonthYear !== 'all' || sortBy !== 'pdf-order' || postFilter !== 'all';
+    const hasFilter = selectedCountry !== 'all' || selectedMonthYear !== 'all' || sortBy !== 'pdf-order' || postFilter !== 'all' || suitFilter !== 'all';
     elements.activeFilterDot.style.display = hasFilter ? 'block' : 'none';
   }
 
@@ -452,6 +679,12 @@
       list = list.filter(e => isEventPosted(e));
     } else if (postFilter === 'unposted') {
       list = list.filter(e => !isEventPosted(e));
+    }
+
+    if (suitFilter === 'suitable') {
+      list = list.filter(e => isEventSuitable(e));
+    } else if (suitFilter === 'unsuitable') {
+      list = list.filter(e => !isEventSuitable(e));
     }
 
     if (selectedCountry !== 'all') {
@@ -520,12 +753,29 @@
     }
   }
 
+  function showDragDock() {
+    if (elements.dragDropDock) {
+      elements.dragDropDock.classList.add('visible');
+      elements.dragDropDock.setAttribute('aria-hidden', 'false');
+    }
+  }
+
+  function hideDragDock() {
+    if (elements.dragDropDock) {
+      elements.dragDropDock.classList.remove('visible');
+      elements.dragDropDock.setAttribute('aria-hidden', 'true');
+    }
+    document.querySelectorAll('.drop-target.drag-over').forEach(el => el.classList.remove('drag-over'));
+  }
+
   function renderCleanCards(events) {
     const t = i18n[currentLang];
     elements.eventsGrid.innerHTML = '';
 
     events.forEach(e => {
       const { isExpired } = getEventStatus(e);
+      const posted = isEventPosted(e);
+      const suitable = isEventSuitable(e);
       const country = currentLang === 'ku' ? e.country_ku : e.country_en;
       const city = currentLang === 'ku' ? e.city_ku : e.city_en;
       const title = currentLang === 'ku' ? e.title_ku : e.title_en;
@@ -533,6 +783,11 @@
       const categoryLabel = e.category === 'medical' ? t.badgeMedical : t.badgeTech;
       const statusLabel = isExpired ? t.statusExpired : t.statusUpcoming;
       const statusClass = isExpired ? 'status-expired' : 'status-active';
+
+      const bottomRibbons = [
+        posted ? `<span class="card-ribbon is-posted">✓ ${t.statusPosted}</span>` : '',
+        !suitable ? `<span class="card-ribbon is-unsuitable" title="${t.suitFilterUnsuitable}">⏱ ${t.suitBadgeUnsuitableShort}</span>` : ''
+      ].filter(Boolean).join('');
 
       const card = document.createElement('article');
       card.className = `event-card ${isExpired ? 'is-expired' : ''}`;
@@ -547,19 +802,12 @@
           ev.dataTransfer.effectAllowed = 'move';
           ev.dataTransfer.setData('text/plain', e.id);
         }
-        if (elements.dragDropDock) {
-          elements.dragDropDock.classList.add('visible');
-          elements.dragDropDock.setAttribute('aria-hidden', 'false');
-        }
+        showDragDock();
       });
 
       card.addEventListener('dragend', () => {
         card.classList.remove('is-dragging');
-        if (elements.dragDropDock) {
-          elements.dragDropDock.classList.remove('visible');
-          elements.dragDropDock.setAttribute('aria-hidden', 'true');
-        }
-        document.querySelectorAll('.drop-target.drag-over').forEach(el => el.classList.remove('drag-over'));
+        hideDragDock();
       });
 
       card.innerHTML = `
@@ -569,7 +817,7 @@
             <span class="glass-badge cat">${categoryLabel}</span>
             <span class="glass-badge ${statusClass}">${statusLabel}</span>
           </div>
-          ${isEventPosted(e) ? `<span class="card-posted-ribbon">✓ ${t.statusPosted}</span>` : ''}
+          ${bottomRibbons ? `<div class="card-media-bottom-badges">${bottomRibbons}</div>` : ''}
         </div>
 
         <div class="card-body">
@@ -631,19 +879,20 @@
           </td>
           <td>
             <div class="table-flag-cell">
-              <img src="${e.flagImg}" alt="${country}" class="country-flag-img" />
+              <img src="${e.flagImg}" alt="${country}" class="country-flag-img" draggable="false" />
               <span>${country} — ${city}</span>
             </div>
           </td>
-          <td dir="ltr" style="font-weight: 600;">${e.dateText_en}</td>
+          <td dir="ltr" style="font-weight: 600; font-variant-numeric: tabular-nums;">${e.dateText_en}</td>
           <td>${statusHtml}</td>
           <td>${renderPostBadgeHtml(e)}</td>
+          <td>${renderSuitabilityBadgeHtml(e, true)}</td>
           <td>
             <div style="display:flex; gap:0.4rem;">
               <a href="${e.officialUrl}" target="_blank" rel="noopener noreferrer" class="table-link-btn">
                 ${t.officialSiteBtn}
               </a>
-              <button class="btn-card-details open-modal-trigger" style="padding:0 0.65rem; height:29px; flex:none;" data-id="${e.id}">
+              <button class="btn-card-details open-modal-trigger" style="padding:0 0.65rem; height:30px; flex:none;" data-id="${e.id}">
                 ${t.detailsBtn}
               </button>
             </div>
@@ -662,6 +911,7 @@
             <th>${t.tableColDate}</th>
             <th>${t.tableColStatus}</th>
             <th>${t.tableColPosted}</th>
+            <th>${t.tableColSuitability}</th>
             <th>${t.tableColLinks}</th>
           </tr>
         </thead>
@@ -679,18 +929,9 @@
           ev.dataTransfer.effectAllowed = 'move';
           ev.dataTransfer.setData('text/plain', id);
         }
-        if (elements.dragDropDock) {
-          elements.dragDropDock.classList.add('visible');
-          elements.dragDropDock.setAttribute('aria-hidden', 'false');
-        }
+        showDragDock();
       });
-      row.addEventListener('dragend', () => {
-        if (elements.dragDropDock) {
-          elements.dragDropDock.classList.remove('visible');
-          elements.dragDropDock.setAttribute('aria-hidden', 'true');
-        }
-        document.querySelectorAll('.drop-target.drag-over').forEach(el => el.classList.remove('drag-over'));
-      });
+      row.addEventListener('dragend', hideDragDock);
     });
   }
 
@@ -718,10 +959,11 @@
 
     elements.modalContent.innerHTML = `
       <div class="modal-header">
-        <div class="modal-header-tag" style="display:flex; align-items:center; gap:0.45rem; flex-wrap:wrap;">
+        <div class="modal-header-tag" style="display:flex; align-items:center; gap:0.4rem; flex-wrap:wrap;">
           <span>${country} — ${city} ·</span>
           <span class="table-status-badge ${isExpired ? 'expired' : 'active'}">${statusLabel}</span>
           ${renderPostBadgeHtml(e)}
+          ${renderSuitabilityBadgeHtml(e, false)}
         </div>
         <button class="modal-close-btn" id="modalCloseBtnInner" aria-label="Close">✕</button>
       </div>
@@ -810,11 +1052,13 @@
     history.replaceState(null, null, ' ');
   }
 
+  let toastTimeoutId = null;
   function showToast(msg) {
     if (!elements.toast) return;
+    if (toastTimeoutId) clearTimeout(toastTimeoutId);
     elements.toast.textContent = msg;
     elements.toast.classList.add('show');
-    setTimeout(() => elements.toast.classList.remove('show'), 2400);
+    toastTimeoutId = setTimeout(() => elements.toast.classList.remove('show'), 2500);
   }
 
   function checkUrlHash() {
@@ -823,6 +1067,12 @@
       const id = hash.replace('#event=', '');
       setTimeout(() => openModal(id), 200);
     }
+  }
+
+  function isTypingInField(target) {
+    if (!target) return false;
+    const tag = (target.tagName || '').toLowerCase();
+    return tag === 'input' || tag === 'textarea' || tag === 'select' || target.isContentEditable;
   }
 
   function bindEvents() {
@@ -836,6 +1086,14 @@
       elements.langBtn.addEventListener('click', () => {
         setLanguage(currentLang === 'ku' ? 'en' : 'ku');
       });
+    }
+
+    if (elements.undoBtn) {
+      elements.undoBtn.addEventListener('click', performUndo);
+    }
+
+    if (elements.redoBtn) {
+      elements.redoBtn.addEventListener('click', performRedo);
     }
 
     if (elements.filterToggleBtn && elements.advancedFiltersRow) {
@@ -879,9 +1137,20 @@
       elements.postFilterGroup.addEventListener('click', (e) => {
         const btn = e.target.closest('.post-seg-btn');
         if (!btn) return;
-        document.querySelectorAll('.post-seg-btn').forEach(b => b.classList.remove('active'));
+        elements.postFilterGroup.querySelectorAll('.post-seg-btn').forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         postFilter = btn.getAttribute('data-post-filter') || 'all';
+        applyFiltersAndRender();
+      });
+    }
+
+    if (elements.suitabilityFilterGroup) {
+      elements.suitabilityFilterGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('.post-seg-btn');
+        if (!btn) return;
+        elements.suitabilityFilterGroup.querySelectorAll('.post-seg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        suitFilter = btn.getAttribute('data-suit-filter') || 'all';
         applyFiltersAndRender();
       });
     }
@@ -928,7 +1197,7 @@
       });
     }
 
-    document.querySelectorAll('.drop-target[data-drop-posted]').forEach(zone => {
+    document.querySelectorAll('.drop-target[data-drop-field]').forEach(zone => {
       zone.addEventListener('dragover', (e) => {
         e.preventDefault();
         if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
@@ -944,16 +1213,16 @@
       zone.addEventListener('drop', (e) => {
         e.preventDefault();
         zone.classList.remove('drag-over');
-        if (elements.dragDropDock) {
-          elements.dragDropDock.classList.remove('visible');
-          elements.dragDropDock.setAttribute('aria-hidden', 'true');
-        }
+        hideDragDock();
         const transferredId = e.dataTransfer ? e.dataTransfer.getData('text/plain') : '';
         const dropId = transferredId || draggedEventId;
         draggedEventId = null;
         if (!dropId) return;
-        const targetPosted = zone.getAttribute('data-drop-posted') === 'true';
-        requireUnlockFor({ type: 'set-posted', id: dropId, value: targetPosted });
+        const field = zone.getAttribute('data-drop-field');
+        const targetVal = zone.getAttribute('data-drop-value') === 'true';
+        if (field === 'posted' || field === 'suitable') {
+          requireUnlockFor({ type: 'set-field', id: dropId, field, value: targetVal });
+        }
       });
     });
 
@@ -982,6 +1251,7 @@
       elements.resetBtn.addEventListener('click', () => {
         activeTab = 'all';
         postFilter = 'all';
+        suitFilter = 'all';
         selectedCountry = 'all';
         selectedMonthYear = 'all';
         sortBy = 'pdf-order';
@@ -993,9 +1263,16 @@
         document.querySelectorAll('.pill-btn').forEach(b => {
           b.classList.toggle('active', b.getAttribute('data-tab') === 'all');
         });
-        document.querySelectorAll('.post-seg-btn').forEach(b => {
-          b.classList.toggle('active', b.getAttribute('data-post-filter') === 'all');
-        });
+        if (elements.postFilterGroup) {
+          elements.postFilterGroup.querySelectorAll('.post-seg-btn').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-post-filter') === 'all');
+          });
+        }
+        if (elements.suitabilityFilterGroup) {
+          elements.suitabilityFilterGroup.querySelectorAll('.post-seg-btn').forEach(b => {
+            b.classList.toggle('active', b.getAttribute('data-suit-filter') === 'all');
+          });
+        }
         applyFiltersAndRender();
       });
     }
@@ -1019,6 +1296,25 @@
           closePinModal();
         } else if (elements.modalOverlay.classList.contains('active')) {
           closeModal();
+        }
+        return;
+      }
+
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && !isTypingInField(e.target)) {
+        const lowerKey = (e.key || '').toLowerCase();
+        const isZ = e.code === 'KeyZ' || lowerKey === 'z';
+        const isY = e.code === 'KeyY' || lowerKey === 'y';
+
+        if (isZ && !e.shiftKey) {
+          if (isAdminUnlocked && isHistoryActive() && undoStack.length > 0) {
+            e.preventDefault();
+            performUndo();
+          }
+        } else if (isY || (isZ && e.shiftKey)) {
+          if (isAdminUnlocked && isHistoryActive() && redoStack.length > 0) {
+            e.preventDefault();
+            performRedo();
+          }
         }
       }
     });
