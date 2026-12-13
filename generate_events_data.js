@@ -1239,8 +1239,8 @@ const events = [
     headline_ku: "ڤیزای شنگن بە بانگهێشتنامەی پێشانگای لۆجستیک لە ئەڵمانیا",
     headline_en: "Schengen Visa with Logistics Exhibition Invitation in Germany",
     category: "non-medical",
-    field_ku: "بەڕێوەبردنی زنجیرەی دابینکردن، کۆگاکان و لۆجستیک",
-    field_en: "Supply Chain Management, Warehousing & Intralogistics",
+    field_ku: "لۆجستیک، ئۆتۆمەیشن، سیستەمەکانی کۆگا و بەڕێوەبردنی کاڵا (Material Handling)",
+    field_en: "Logistics, Automation, Warehouse & Material-Handling Systems",
     city_ku: "شتوتگارت",
     city_en: "Stuttgart",
     country_ku: "ئەڵمانیا",
@@ -1251,24 +1251,24 @@ const events = [
     dateText_ku: "16–18 March 2027",
     dateText_en: "16–18 March 2027",
     officialUrl: "https://www.logimat-messe.de/en",
-    overview_ku: "گەورەترین پێشانگای ئەوروپا تایبەت بە بەڕێوەبردنی زنجیرەی دابینکردن، کۆگاکان، سیستەمی گواستنەوەی ناوخۆیی و تەکنەلۆژیای لۆجستیک لە شتوتگارت.",
-    overview_en: "Europe's largest exhibition dedicated to supply chain management, warehousing, internal transport systems, and logistics technology in Stuttgart.",
+    overview_ku: "گەورەترین پێشانگای ئەوروپا تایبەت بە لۆجستیک، ئۆتۆمەیشن، کۆگاکان و سیستەمەکانی گواستنەوە و بەڕێوەبردنی کاڵا لە شاری شتوتگارت. بانگهێشتنامەی سەردانیکەر دوای پێشکەشکردنی داواکاری بەردەست دەبێت؛ نرخی تکت و مامەڵەی بانگهێشتنامەکە ١٠٠ یۆرۆیە (€100) کە ڕێکاری بانگهێشتنامە و سێ تکتی یەک-ڕۆژە لەخۆدەگرێت.",
+    overview_en: "Europe's largest exhibition dedicated to logistics, automation, warehouse, and material-handling systems in Stuttgart. Visitor invitation is available after application; €100 covers invitation processing and three one-day tickets.",
     audience_ku: [
       "بەڕێوەبەرانی لۆجستیک، کۆگا و زنجیرەی دابینکردن (Supply Chain).",
-      "ئەندازیارانی پیشەسازی، ئۆتۆمەیشن و سیستەمی کۆنترۆڵ.",
+      "ئەندازیارانی پیشەسازی، ئۆتۆمەیشن و سیستەمی کۆنترۆڵ و گواستنەوەی کاڵا.",
       "خاوەنکاران و کۆمپانیاکانی گواستنەوە و بازرگانی.",
       "پسپۆڕانی نەرمەکاڵای بەڕێوەبردنی کۆگا و کارگەکان."
     ],
     audience_en: [
       "Logistics, Warehouse, and Supply Chain Managers.",
-      "Industrial, Automation, and Control Systems Engineers.",
+      "Industrial, Automation, Control, and Material-Handling Systems Engineers.",
       "Business Owners and Transport & Trading Companies.",
       "Warehouse and Factory Management Software Specialists."
     ],
-    foresight_title_ku: "سەرپەرشتیی فۆرسایت بۆ ڤیزای ئەڵمانیا",
-    foresight_title_en: "Foresight Supervision for German Visa",
-    foresight_ku: "فۆرسایت هەنگاو بە هەنگاو ناونووسین، وەرگرتنی بانگهێشتنامەی فەرمیی ئەڵمانیا و ڕێکخستنی تەواوی فایلەکەت بۆ وەرگرتنی ڤیزای شنگنی ئەڵمانیا ئەنجام دەدات.",
-    foresight_en: "Foresight performs step-by-step registration, official German invitation letter retrieval, and complete Schengen visa file preparation."
+    foresight_title_ku: "سەرپەرشتیی فۆرسایت و تێچووی تکت و بانگهێشتنامە",
+    foresight_title_en: "Foresight Supervision, Invitation & Pass Package (€100)",
+    foresight_ku: "بانگهێشتنامەی سەردانیکەر دوای پێشکەشکردنی داواکاری بەردەستە؛ بڕی €100 تێچووی پرۆسەکردنی بانگهێشتنامەی فەرمی و سێ تکتی یەک-ڕۆژە دەگرێتەوە، و فۆرسایت تەواوی فایلەکەت بۆ ڤیزای شنگنی ئەڵمانیا ڕێکدەخات.",
+    foresight_en: "Visitor invitation is available after application (€100 covers invitation processing and three one-day tickets); Foresight completes registration, invitation retrieval, and German Schengen visa dossier preparation."
   },
   {
     id: "eya-2027",
@@ -1365,8 +1365,8 @@ const events = [
     headline_ku: "ڤیزای شنگن بە بانگهێشتنامەی فەرمیی پێشانگای ئەمستەردام",
     headline_en: "Schengen Visa with Official Amsterdam Exhibition Invitation",
     category: "non-medical",
-    field_ku: "دووبارە بەرهەمهێنانەوە و تەکنەلۆژیای پێشکەوتووی ئۆتۆمبێل",
-    field_en: "Automotive Remanufacturing & Advanced Vehicle Technology",
+    field_ku: "تەکنەلۆژیای ئۆتۆمبێل، دووبارە بەرهەمهێنانەوە و سیستەمە پێشکەوتووەکان",
+    field_en: "Automotive Technology, Remanufacturing, EV & Vehicle Systems",
     city_ku: "ئەمستەردام",
     city_en: "Amsterdam",
     country_ku: "هۆڵەندا",
@@ -1377,8 +1377,9 @@ const events = [
     dateText_ku: "13–15 April 2027",
     dateText_en: "13–15 April 2027",
     officialUrl: "https://www.rematec.com/amsterdam",
-    overview_ku: "گەورەترین کۆڕبەند و پێشانگای جیهانیی تایبەت بە دووبارە بەرهەمهێنانەوە و تەکنەلۆژیای پێشکەوتووی ئۆتۆمبێل، کە لە ناوەندی RAI Amsterdam بەڕێوەدەچێت.",
-    overview_en: "The world's leading exhibition and forum dedicated to automotive remanufacturing and advanced vehicle technology at RAI Amsterdam.",
+    ticketUrl: "https://www.rematec.com/amsterdam/your-trip#visa",
+    overview_ku: "گەورەترین کۆڕبەند و پێشانگای جیهانیی تایبەت بە تەکنەلۆژیای ئۆتۆمبێل و دووبارە بەرهەمهێنانەوە لە ناوەندی RAI Amsterdam. بلیتی پێشانگاکە بە ٥٩ یۆرۆ (€59) بەردەستە لەگەڵ نامەی فەرمیی ڤیزا (Visa Letter).",
+    overview_en: "The world's leading exhibition and forum dedicated to automotive technology and remanufacturing at RAI Amsterdam. Tickets are €59 and include official Visa Letter eligibility.",
     audience_ku: [
       "خاوەنکاران، بازرگانان و بەڕێوەبەرانی کۆمپانیاکانی بواری ئۆتۆمبێل.",
       "ئەندازیاران و پسپۆڕانی میکانیک، ئۆتۆمبێلی کارەبایی (EV) و پاتری.",
@@ -1391,10 +1392,10 @@ const events = [
       "Diagnostics and Repair Technology Specialists & Technicians.",
       "Suppliers, Investors, and Sustainable Industry & Logistics Professionals."
     ],
-    foresight_title_ku: "پشتگیریی فۆرسایت بۆ ڤیزای ئەم پێشانگا بازرگانییە",
-    foresight_title_en: "Foresight Support for This Trade Exhibition Visa",
-    foresight_ku: "تیمی فۆرسایت لە یەکەم هەنگاوی تۆمارکردن و دەرهێنانی بانگهێشتنامەی فەرمییەوە تا ئامادەکردنی تەواوی فایل و وەرگرتنی ڤیزای شنگن، سەرپەرشتیی تەواوی مامەڵەکەت دەکات.",
-    foresight_en: "Foresight supervises your entire application from initial registration and official invitation extraction to complete Schengen visa dossier preparation."
+    foresight_title_ku: "پشتگیریی فۆرسایت و نامەی ڤیزا (€59)",
+    foresight_title_en: "Foresight Support & Official Visa Letter (€59)",
+    foresight_ku: "تکتی سەردان بە بڕی €59 دابین دەکرێت لەگەڵ نامەی فەرمیی ڤیزا (Visa Letter)؛ تیمی فۆرسایت تۆمارکردن، وەرگرتنی بانگهێشتنامەکە و ئامادەکردنی دۆسیەی ڤیزای شنگنی هۆڵەندا سەرپەرشتی دەکات.",
+    foresight_en: "Visitor pass is €59 with official Visa Letter support; Foresight supervises registration, visa letter retrieval, and complete Netherlands Schengen visa dossier preparation."
   },
   {
     id: "salone-del-mobile-2027",
@@ -1671,6 +1672,7 @@ const events = [
     dateText_ku: "21–22 April 2027",
     dateText_en: "21–22 April 2027",
     officialUrl: "https://www.gitexitaly.com/",
+    ticketUrl: "https://event.gitexitaly.com/pre-register-enquiry",
     overview_ku: "بەشێک لە زنجیرە پێشانگا جیهانییەکانی GITEX بۆ کەرتی تەکنەلۆژیای زانیاری، ژیریی دەستکرد، ئاسایشی سایبەری، تەلەپەیوەندی، پەخشی دیجیتاڵی و کۆمپانیا نوێیەکان لە پایتەختی ئیتاڵیا، شاری ڕۆما.",
     overview_en: "Part of the global GITEX exhibition series in Europe's Mediterranean hub, uniting IT leaders, AI and cybersecurity innovators, telecom operators, startups, and investors in Rome, Italy.",
     audience_ku: [
@@ -1826,6 +1828,49 @@ const events = [
     foresight_title_en: "Foresight Support for Italian Schengen Visa",
     foresight_ku: "فۆرسایت هەموو ڕێکارەکانی کڕینی تکت، وەرگرتنی زانیاری و نامەی ڤیزای فەرمیی WMF لە بۆلۆنیا و ڕێکخستنی دۆسیەی تەواوی ڤیزای شنگنی ئیتاڵیا ئەنجام دەدات.",
     foresight_en: "Foresight manages WMF pass purchase, official Bologna visa letter retrieval, and complete Italian Schengen visa dossier preparation."
+  },
+  {
+    id: "anuga-foodtec-2027",
+    pdfPage: null,
+    image: "assets/images/event_anuga_foodtec_2027.jpg",
+    flagImg: "assets/flags/de.svg",
+    countryCode: "de",
+    title_ku: "پێشانگای جیهانیی تەکنەلۆژیای خۆراک و ساردکردنەوە (Anuga FoodTec 2027)",
+    title_en: "Anuga FoodTec 2027 (Food Cooling, Freezing & Cold Storage)",
+    headline_ku: "ڤیزای شنگن بە بانگهێشتنامەی پێشانگای جیهانیی ساردکردنەوە و تەکنەلۆژیای خۆراک لە ئەڵمانیا",
+    headline_en: "Schengen Visa with Anuga FoodTec Invitation in Cologne, Germany",
+    category: "non-medical",
+    field_ku: "ساردکردنەوەی خۆراک، سیستەمەکانی ساردیی پیشەسازی، بەستن و کۆگاکردنی سارد",
+    field_en: "Food Refrigeration, Industrial Cooling, Freezing & Cold Storage",
+    city_ku: "کۆڵن",
+    city_en: "Cologne",
+    country_ku: "ئەڵمانیا",
+    country_en: "Germany",
+    venue: "Koelnmesse, Cologne",
+    startDate: "2027-02-23",
+    endDate: "2027-02-26",
+    dateText_ku: "23–26 February 2027",
+    dateText_en: "23–26 February 2027",
+    officialUrl: "https://www.anugafoodtec.com/",
+    ticketUrl: "https://www.anugafoodtec.com/trade-fair/tickets/buy-tickets/",
+    overview_ku: "گرنگترین پێشانگای نێودەوڵەتیی بواری تەکنەلۆژیای خۆراک، ساردکردنەوەی پیشەسازی، سیستەمەکانی بەستن (Freezing)، زنجیرەی سارد و کۆگاکردنی سارد کە لە سەنتەری Koelnmesse لە شاری کۆڵنی ئەڵمانیا بەڕێوەدەچێت.",
+    overview_en: "A leading global exhibition dedicated to food refrigeration, industrial cooling, freezing technology, and cold-storage solutions held at Koelnmesse in Cologne, Germany.",
+    audience_ku: [
+      "ئەندازیاران و تەکنیکارانی سیستەمەکانی ساردکردنەوەی پیشەسازی و کۆگای سارد.",
+      "خاوەن کارگەکان و کۆمپانیاکانی بەرهەمهێنان، پاراستن و پێچانەوەی خۆراک.",
+      "هاوردەکاران و بازرگانانی ئامێرەکانی بەستن، تەبرید و ساردخانەکان.",
+      "بەڕێوەبەرانی زنجیرەی سارد (Cold Chain)، کۆگاکان و لۆجستیکی خۆراک."
+    ],
+    audience_en: [
+      "Industrial Cooling, Refrigeration, and Cold-Storage Engineers & Technicians.",
+      "Food Processing, Preservation, and Packaging Factory Owners.",
+      "Importers and Traders of Freezing Equipment and Refrigeration Units.",
+      "Cold-Chain Logistics and Warehouse Operations Managers."
+    ],
+    foresight_title_ku: "پشتگیریی فۆرسایت بۆ ڤیزای شنگنی ئەڵمانیا",
+    foresight_title_en: "Foresight Support for German Schengen Visa",
+    foresight_ku: "پێشانگای Anuga FoodTec پشتگیریی ڤیزا دابین دەکات؛ فۆرسایت تەواوی ڕێکارەکانی تۆمارکردن، وەرگرتنی تکت و بانگهێشتنامەی فەرمی و ئامادەکردنی دۆسیەی ڤیزای ئەڵمانیا بەڕێوەدەبات.",
+    foresight_en: "Anuga FoodTec offers official visa support; Foresight manages ticket acquisition, invitation processing, and complete German Schengen visa dossier preparation."
   }
 ];
 
