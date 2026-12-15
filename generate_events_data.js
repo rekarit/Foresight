@@ -1871,6 +1871,49 @@ const events = [
     foresight_title_en: "Foresight Support for German Schengen Visa",
     foresight_ku: "پێشانگای Anuga FoodTec پشتگیریی ڤیزا دابین دەکات؛ فۆرسایت تەواوی ڕێکارەکانی تۆمارکردن، وەرگرتنی تکت و بانگهێشتنامەی فەرمی و ئامادەکردنی دۆسیەی ڤیزای ئەڵمانیا بەڕێوەدەبات.",
     foresight_en: "Anuga FoodTec offers official visa support; Foresight manages ticket acquisition, invitation processing, and complete German Schengen visa dossier preparation."
+  },
+  {
+    id: "horticontact-2027",
+    pdfPage: null,
+    image: "assets/images/event_horticontact_2027.jpg",
+    flagImg: "assets/flags/nl.svg",
+    countryCode: "nl",
+    title_ku: "پێشانگای جیهانیی باخداری و خانووی شووشەیی (HortiContact 2027)",
+    title_en: "HortiContact 2027 (Greenhouse Horticulture Trade Fair)",
+    headline_ku: "ڤیزای شنگن بە بانگهێشتنامەی پێشانگای باخداری و تەکنەلۆژیای کشتوکاڵ لە هۆڵەندا",
+    headline_en: "Schengen Visa with Dutch Greenhouse Horticulture Exhibition Invitation",
+    category: "non-medical",
+    field_ku: "باخداری (Horticulture)، خانووی شووشەیی، کشتوکاڵی زیرەک و تەکنەلۆژیای ڕوەک",
+    field_en: "Horticulture, Greenhouse Technology, Plant Health & Cultivation Systems",
+    city_ku: "گۆرینخیم",
+    city_en: "Gorinchem",
+    country_ku: "هۆڵەندا",
+    country_en: "Netherlands",
+    venue: "Evenementenhal Gorinchem",
+    startDate: "2027-02-17",
+    endDate: "2027-02-18",
+    dateText_ku: "17–18 February 2027",
+    dateText_en: "17–18 February 2027",
+    officialUrl: "https://www.horticontact.nl/en/home-visitors/",
+    ticketUrl: "https://www.horticontact.nl/en/home-visitors/register/",
+    overview_ku: "گەورەترین کۆبوونەوە و پێشانگای کەرتی باخداری و خانووی شووشەیی لە هۆڵەندا، کە گەشەپێدەران، جووتیاران، دابینکەران و کۆمپانیاکانی تەکنەلۆژیای کشتوکاڵ لە Evenementenhal Gorinchem کۆدەکاتەوە.",
+    overview_en: "The Netherlands' premier trade fair for the greenhouse horticulture sector, uniting growers, nursery owners, suppliers, and agri-tech innovators at Evenementenhal Gorinchem.",
+    audience_ku: [
+      "خاوەن کێڵگە، خانووی شووشەیی و پڕۆژە کشتوکاڵییەکان.",
+      "ئەندازیاران و پسپۆڕانی باخداری، خاک و بەرهەمهێنانی ڕوەک.",
+      "کۆمپانیاکان و بازرگانانی کەرەستە و تەکنەلۆژیای خانووی شووشەیی و ئاودێری.",
+      "وەبەرهێنەران و دابەشکەرانی گوڵ، تۆو و بەروبوومی کشتوکاڵی."
+    ],
+    audience_en: [
+      "Greenhouse Owners, Commercial Growers, and Nursery Directors.",
+      "Horticulture, Soil, Plant Health, and Agronomy Engineers & Specialists.",
+      "Agri-Tech, Greenhouse Automation, and Irrigation Equipment Companies.",
+      "Investors and Importers/Exporters of Seeds, Flowers, and Produce."
+    ],
+    foresight_title_ku: "پشتگیریی فۆرسایت بۆ ڤیزای شنگنی هۆڵەندا",
+    foresight_title_en: "Foresight Support for Netherlands Schengen Visa",
+    foresight_ku: "تیمی فۆرسایت هەموو هەنگاوەکانی تۆمارکردنی فەرمی لە HortiContact، وەرگرتنی بلیت و بەڵگەنامەکانی پێشانگا و ئامادەکردنی تەواوی فایلەکەت بۆ ڤیزای شنگنی هۆڵەندا ئەنجام دەدات.",
+    foresight_en: "Foresight handles official HortiContact registration, visitor pass documentation, and complete Netherlands Schengen visa file preparation."
   }
 ];
 
